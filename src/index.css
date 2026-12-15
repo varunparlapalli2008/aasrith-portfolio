@@ -1,0 +1,160 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Bricolage Grotesque", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-serif: "Fraunces", Georgia, serif;
+  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-obsidian: #040B09;
+  --color-obsidian-elevated: #0A1613;
+  --color-ivory: #F8FAFC;
+  --color-ivory-muted: #E2E8F0;
+  --color-ink: #061310;
+  --color-emerald-bright: #10B981;
+  --color-emerald-mid: #059669;
+  --color-emerald-deep: #064E3B;
+  --color-emerald-glow: #34D399;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-obsidian);
+    color: var(--color-ivory);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    overflow-x: hidden;
+    background-color: var(--color-obsidian);
+    color: var(--color-ivory);
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+}
+
+.font-editorial {
+  font-family: var(--font-serif);
+}
+
+/* Tactile magnetic wipe CTA button (Emerald Tech sweep) */
+.btn-kinetic {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  border-radius: 9999px;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 0.8125rem;
+  letter-spacing: 0.03em;
+  transition: color 300ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 300ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn-kinetic::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-color: var(--color-emerald-bright);
+  border-radius: 9999px;
+  transform: translateY(102%);
+  transition: transform 340ms cubic-bezier(0.16, 1, 0.3, 1);
+  z-index: 0;
+}
+
+.btn-kinetic:hover::before,
+.btn-kinetic:focus-visible::before {
+  transform: translateY(0%);
+}
+
+.btn-kinetic:hover,
+.btn-kinetic:focus-visible {
+  color: #040B09;
+  border-color: var(--color-emerald-bright);
+}
+
+.btn-kinetic > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Smooth sliding arrow on editorial project cards */
+.work-card-title-row {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  transition: gap 300ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.work-card:hover .work-card-title-row,
+.work-card:focus-visible .work-card-title-row {
+  gap: 0.625rem;
+}
+
+.work-card-arrow {
+  width: 0;
+  opacity: 0;
+  overflow: hidden;
+  transform: translateX(-10px);
+  transition: width 300ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 240ms ease,
+    transform 300ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.work-card:hover .work-card-arrow,
+.work-card:focus-visible .work-card-arrow {
+  width: 1.5rem;
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* Marquee motion strip */
+@keyframes marquee-track {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee-track 38s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-marquee {
+    animation: none;
+  }
+  .btn-kinetic::before,
+  .work-card-arrow {
+    transition: none;
+  }
+}
