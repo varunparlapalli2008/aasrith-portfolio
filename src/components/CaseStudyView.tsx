@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Github } from 'lucide-react';
 import type { PortfolioProject } from '../data/portfolioData';
 import {
   clamp,
@@ -571,6 +571,17 @@ export function CaseStudyView({
                 <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>All Work</span>
               </button>
+              {project.githubUrl && (
+                <a
+                  href={project.githubUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={`btn-kinetic px-5 py-2.5 border ${borderClass}`}
+                >
+                  <Github className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>GitHub</span>
+                </a>
+              )}
               <a
                 href={project.liveUrl}
                 target={project.liveUrl.startsWith('http') ? '_blank' : undefined}
@@ -581,7 +592,7 @@ export function CaseStudyView({
                 }}
                 className="btn-kinetic px-5 py-2.5"
               >
-                <span>Launch Experience</span>
+                <span>Live Demo</span>
                 <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
               </a>
             </div>

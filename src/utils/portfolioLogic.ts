@@ -1,4 +1,9 @@
-import type { PortfolioProject, ProjectCategory } from '../data/portfolioData';
+import type {
+  AchievementFilter,
+  AchievementItem,
+  PortfolioProject,
+  ProjectCategory,
+} from '../data/portfolioData';
 
 export interface Point2D {
   x: number;
@@ -35,6 +40,55 @@ export function computeScrollProgress(rectTop: number, startY: number, endY: num
   return clamp((startY - rectTop) / (startY - endY), 0, 1);
 }
 
+export interface CardScrollMotion {
+  opacity: number;
+  translateY: number;
+  scale: number;
+  rotateX: number;
+  rotateY: number;
+  mediaY: number;
+  mediaScale: number;
+}
+
+/**
+ * Compute noticeable scroll-linked 3D card depth, entrance glide, column counter-parallax,
+ * dual-axis perspective swing, and inner thumbnail scrub parallax.
+ * @param progress Normalized [0, 1] viewport passage (0 = entering bottom, 0.5 = centered, 1 = exiting top)
+ * @param columnIndex Column index (0 = primary/left, 1 = offset/right)
+ * @param isDesktop Whether multi-column counter-parallax is active
+ */
+export function computeCardScrollMotion(
+  progress: number,
+  columnIndex: number,
+  isDesktop = true,
+  strength = 1
+): CardScrollMotion {
+  const s = clamp(strength, 0.25, 1.4);
+  const p = clamp(progress, 0, 1);
+  const entranceT = clamp((p - 0.02) / 0.40, 0, 1);
+  const reveal = 1 - Math.pow(1 - entranceT, 3);
+
+  const centered = (p - 0.5) * 2; // [-1, 1]
+  const parallaxStrength = (isDesktop ? (columnIndex % 2 === 0 ? -26 : 42) : -12) * s;
+  const parallaxY = centered * parallaxStrength;
+  const entranceY = (1 - reveal) * 84 * s;
+
+  const rotateX = (centered < 0 ? -centered * 11 : -centered * 6.8) * s;
+  const sideSign = columnIndex % 2 === 0 ? 1 : -1;
+  const rotateY = isDesktop ? sideSign * (1 - reveal) * 6.5 * s : 0;
+  const mediaY = centered * 42 * s;
+
+  return {
+    opacity: (1 - 0.92 * s) + 0.92 * s * reveal,
+    translateY: (entranceY + parallaxY) || 0,
+    scale: 1 - 0.14 * s * (1 - reveal),
+    rotateX: rotateX || 0,
+    rotateY: rotateY || 0,
+    mediaY: mediaY || 0,
+    mediaScale: 1 + 0.18 * s,
+  };
+}
+
 /**
  * Filter projects by category. Returns all projects when category === 'All'.
  */
@@ -44,6 +98,27 @@ export function filterProjects(
 ): PortfolioProject[] {
   if (category === 'All') return projects;
   return projects.filter((p) => p.category === category);
+}
+
+/**
+ * Filter certifications, awards, hackathons, and workshops by category.
+ */
+export function filterAchievements(
+  items: AchievementItem[],
+  category: AchievementFilter
+): AchievementItem[] {
+  if (category === 'All') return items;
+  return items.filter((item) => item.category === category);
+}
+
+/**
+ * Build a clean wa.me deep link from any international phone number string.
+ */
+export function buildWhatsAppUrl(phoneNumber: string, message?: string): string {
+  const digits = phoneNumber.replace(/[^\d]/g, '');
+  if (!digits) return '';
+  const query = message ? `?text=${encodeURIComponent(message)}` : '';
+  return `https://wa.me/${digits}${query}`;
 }
 
 /**
@@ -275,3 +350,49 @@ export function validateContactForm(values: ContactFormValues): ContactValidatio
     errors,
   };
 }
+
+export interface ParsedStat {
+  prefix: string;
+  target: number;
+  decimals: number;
+  suffix: string;
+  hasNumber: boolean;
+}
+
+/**
+ * Parse a portfolio stat value such as "24+", "60 fps", "4+ yrs", or "99.5%"
+ * into numeric target, precision, prefix, and suffix for smooth real-time count-up.
+ */
+export function parseStatValue(raw: string): ParsedStat {
+  const match = raw.match(/^([^\d-]*)(-?\d+(?:\.\d+)?)(.*)$/);
+  if (!match) {
+    return { prefix: '', target: 0, decimals: 0, suffix: raw, hasNumber: false };
+  }
+  const [, prefix, numStr, suffix] = match;
+  const dotIdx = numStr.indexOf('.');
+  const decimals = dotIdx === -1 ? 0 : numStr.length - dotIdx - 1;
+  return {
+    prefix,
+    target: Number.parseFloat(numStr),
+    decimals,
+    suffix,
+    hasNumber: true,
+  };
+}
+
+/**
+ * Format an interpolated stat string at normalized progress [0, 1] using cubic ease-out.
+ */
+export function formatStatProgress(raw: string, progress: number): string {
+  const parsed = parseStatValue(raw);
+  if (!parsed.hasNumber) return raw;
+  const t = clamp(progress, 0, 1);
+  const eased = 1 - Math.pow(1 - t, 3);
+  const current = parsed.target * eased;
+  const formatted =
+    parsed.decimals > 0
+      ? (t >= 1 ? parsed.target : current).toFixed(parsed.decimals)
+      : Math.round(t >= 1 ? parsed.target : current).toString();
+  return `${parsed.prefix}${formatted}${parsed.suffix}`;
+}
+

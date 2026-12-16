@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
+import { PORTFOLIO_PROFILE } from '../data/portfolioData';
 import {
   computeRelativeZoneCenter,
   generateBraceTargets,
   generateRingClusterTargets,
   type Point2D,
 } from '../utils/portfolioLogic';
+import { ScrollDepthReveal } from './ScrollDepthReveal';
 
 type HoverZone = 'idle' | 'left' | 'right';
 
@@ -292,27 +294,29 @@ export function DualParticleMorphSection({
           onFocus={() => updateZone('left')}
           className="flex flex-col items-center justify-center text-center px-10 py-24 md:py-28"
         >
-          <div className="relative flex flex-col items-center rounded-full px-8 py-7 bg-[radial-gradient(ellipse_at_center,rgba(6,17,14,0.82)_0%,rgba(6,17,14,0.42)_62%,transparent_100%)]">
-            <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#10B981] mb-4">
-              01 · Product Engineering
-            </p>
-            <h2 className="font-editorial text-3xl sm:text-4xl lg:text-[2.55rem] font-normal tracking-[-0.025em] leading-[1.14] text-[#F8FAFC] max-w-[14ch]">
-              Architecture that scales cleanly
-            </h2>
-            <p className="mt-4 text-sm text-[#94ABA4] max-w-[30ch] leading-relaxed">
-              Production React &amp; TypeScript applications, resilient APIs, and accessible component libraries built for velocity.
-            </p>
-            <div className="mt-8">
-              <button
-                type="button"
-                onClick={onOpenResume}
-                className="btn-kinetic px-7 py-3 bg-[#F8FAFC] text-[#040B09] whitespace-nowrap cursor-pointer"
-              >
-                <span>Inspect Resume</span>
-                <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
-              </button>
+          <ScrollDepthReveal variant="panel" columnIndex={0}>
+            <div className="relative flex flex-col items-center rounded-full px-8 py-7 bg-[radial-gradient(ellipse_at_center,rgba(6,17,14,0.82)_0%,rgba(6,17,14,0.42)_62%,transparent_100%)]">
+              <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#10B981] mb-4">
+                {PORTFOLIO_PROFILE.collaborationPillars.left.kicker}
+              </p>
+              <h2 className="font-editorial text-3xl sm:text-4xl lg:text-[2.55rem] font-normal tracking-[-0.025em] leading-[1.14] text-[#F8FAFC] max-w-[14ch]">
+                {PORTFOLIO_PROFILE.collaborationPillars.left.title}
+              </h2>
+              <p className="mt-4 text-sm text-[#94ABA4] max-w-[30ch] leading-relaxed">
+                {PORTFOLIO_PROFILE.collaborationPillars.left.description}
+              </p>
+              <div className="mt-8">
+                <button
+                  type="button"
+                  onClick={onOpenResume}
+                  className="btn-kinetic px-7 py-3 bg-[#F8FAFC] text-[#040B09] whitespace-nowrap cursor-pointer"
+                >
+                  <span>{PORTFOLIO_PROFILE.collaborationPillars.left.ctaLabel}</span>
+                  <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+                </button>
+              </div>
             </div>
-          </div>
+          </ScrollDepthReveal>
         </div>
 
         {/* Right Zone: Creative Direction 6-Circle Orbital Constellation */}
@@ -323,27 +327,29 @@ export function DualParticleMorphSection({
           onFocus={() => updateZone('right')}
           className="flex flex-col items-center justify-center text-center px-10 py-24 md:py-28 border-t md:border-t-0 md:border-l border-[#10B981]/18"
         >
-          <div className="relative flex flex-col items-center rounded-full px-8 py-7 bg-[radial-gradient(ellipse_at_center,rgba(6,17,14,0.86)_0%,rgba(6,17,14,0.52)_64%,transparent_100%)]">
-            <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#34D399] mb-4">
-              02 · Interactive Direction
-            </p>
-            <h2 className="font-editorial text-3xl sm:text-4xl lg:text-[2.55rem] font-normal tracking-[-0.025em] leading-[1.14] text-[#F8FAFC] max-w-[15ch]">
-              Motion &amp; 3D that stays memorable
-            </h2>
-            <p className="mt-4 text-sm text-[#94ABA4] max-w-[30ch] leading-relaxed">
-              Custom WebGL hero stages, scroll-choreographed launch narratives, and tactile particle physics crafted for 60fps.
-            </p>
-            <div className="mt-8">
-              <button
-                type="button"
-                onClick={onOpenContact}
-                className="btn-kinetic px-7 py-3 bg-[#064E3B]/55 border border-[#10B981]/40 text-[#F8FAFC] whitespace-nowrap cursor-pointer"
-              >
-                <span>Start a Project</span>
-                <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
-              </button>
+          <ScrollDepthReveal variant="panel" columnIndex={1}>
+            <div className="relative flex flex-col items-center rounded-full px-8 py-7 bg-[radial-gradient(ellipse_at_center,rgba(6,17,14,0.86)_0%,rgba(6,17,14,0.52)_64%,transparent_100%)]">
+              <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#34D399] mb-4">
+                {PORTFOLIO_PROFILE.collaborationPillars.right.kicker}
+              </p>
+              <h2 className="font-editorial text-3xl sm:text-4xl lg:text-[2.55rem] font-normal tracking-[-0.025em] leading-[1.14] text-[#F8FAFC] max-w-[15ch]">
+                {PORTFOLIO_PROFILE.collaborationPillars.right.title}
+              </h2>
+              <p className="mt-4 text-sm text-[#94ABA4] max-w-[30ch] leading-relaxed">
+                {PORTFOLIO_PROFILE.collaborationPillars.right.description}
+              </p>
+              <div className="mt-8">
+                <button
+                  type="button"
+                  onClick={onOpenContact}
+                  className="btn-kinetic px-7 py-3 bg-[#064E3B]/55 border border-[#10B981]/40 text-[#F8FAFC] whitespace-nowrap cursor-pointer"
+                >
+                  <span>{PORTFOLIO_PROFILE.collaborationPillars.right.ctaLabel}</span>
+                  <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+                </button>
+              </div>
             </div>
-          </div>
+          </ScrollDepthReveal>
         </div>
       </div>
     </section>

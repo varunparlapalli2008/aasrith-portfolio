@@ -4,6 +4,7 @@ import { PROJECTS, type ProjectCategory } from '../data/portfolioData';
 import { filterProjects } from '../utils/portfolioLogic';
 import { ProjectCard } from './ProjectCard';
 import { FooterPhysicsPile } from './FooterPhysicsPile';
+import { ScrollDepthReveal } from './ScrollDepthReveal';
 
 interface ProjectsArchiveViewProps {
   onSelectProject: (slug: string) => void;
@@ -79,14 +80,23 @@ export function ProjectsArchiveView({
           <span>Filter · {selectedCategory}</span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-14">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-16 lg:gap-y-20">
           {visibleProjects.map((project, idx) => (
-            <ProjectCard
+            <ScrollDepthReveal
               key={project.slug}
-              project={project}
-              indexLabel={`0${idx + 1}`}
-              onSelect={onSelectProject}
-            />
+              variant="card"
+              columnIndex={idx % 2}
+              resetKey={selectedCategory}
+            >
+              {(mediaRef) => (
+                <ProjectCard
+                  project={project}
+                  indexLabel={`0${idx + 1}`}
+                  mediaParallaxRef={mediaRef}
+                  onSelect={onSelectProject}
+                />
+              )}
+            </ScrollDepthReveal>
           ))}
         </div>
       </div>

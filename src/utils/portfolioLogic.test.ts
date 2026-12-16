@@ -1,17 +1,22 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PROJECTS } from '../data/portfolioData';
+import { CERTIFICATIONS_AND_ACHIEVEMENTS, PROJECTS } from '../data/portfolioData';
 import {
+  buildWhatsAppUrl,
   clamp,
+  computeCardScrollMotion,
   computeHandoffCharge,
   computeRelativeZoneCenter,
   computeScrollProgress,
   dampValue,
   easeInOutQuart,
+  filterAchievements,
   filterProjects,
+  formatStatProgress,
   generateBraceTargets,
   generateRingClusterTargets,
   getNextProject,
+  parseStatValue,
   validateContactForm,
 } from './portfolioLogic';
 
@@ -121,4 +126,79 @@ test('computeRelativeZoneCenter aligns inner max-width columns precisely inside 
   assert.equal(left.cy, 320);
   assert.equal(right.cx, 1300);
   assert.equal(right.cy, 320);
+});
+
+test('filterAchievements filters certifications, awards, hackathons, and workshops accurately', () => {
+  const all = filterAchievements(CERTIFICATIONS_AND_ACHIEVEMENTS, 'All');
+  assert.equal(all.length, CERTIFICATIONS_AND_ACHIEVEMENTS.length);
+
+  const hacks = filterAchievements(CERTIFICATIONS_AND_ACHIEVEMENTS, 'Hackathon');
+  assert.ok(hacks.length > 0);
+  assert.ok(hacks.every((item) => item.category === 'Hackathon'));
+});
+
+test('buildWhatsAppUrl sanitizes phone digits and encodes optional greeting', () => {
+  assert.equal(
+    buildWhatsAppUrl('+91 98765-43210', 'Hello!'),
+    'https://wa.me/919876543210?text=Hello!'
+  );
+  assert.equal(buildWhatsAppUrl('invalid', 'Hi'), '');
+});
+
+test('computeCardScrollMotion drives entrance glide, counter-parallax, 3D pitch, and inner media scrub', () => {
+  const entering = computeCardScrollMotion(0, 0, true);
+  const centerLeft = computeCardScrollMotion(0.5, 0, true);
+  const centerRight = computeCardScrollMotion(0.5, 1, true);
+  const exitingLeft = computeCardScrollMotion(1, 0, true);
+  const exitingRight = computeCardScrollMotion(1, 1, true);
+
+  assert.ok(entering.opacity < 0.2 && entering.scale < 0.9);
+  assert.ok(entering.rotateX > 9 && entering.rotateY > 5);
+  assert.equal(centerLeft.opacity, 1);
+  assert.equal(centerLeft.scale, 1);
+  assert.equal(centerLeft.rotateX, 0);
+  assert.equal(centerLeft.rotateY, 0);
+  assert.equal(centerLeft.mediaY, 0);
+  assert.equal(centerRight.translateY, 0);
+  assert.ok(exitingLeft.translateY < -20 && exitingRight.translateY > 35);
+  assert.ok(exitingLeft.mediaY > 35 && entering.mediaY < -35);
+
+  const subtleEntering = computeCardScrollMotion(0, 0, true, 0.48);
+  assert.ok(subtleEntering.rotateX < entering.rotateX);
+  assert.ok(subtleEntering.translateY < entering.translateY);
+  assert.ok(subtleEntering.scale > entering.scale);
+  assert.equal(computeCardScrollMotion(0.5, 0, true, 0.48).rotateX, 0);
+});
+
+test('parseStatValue and formatStatProgress interpolate metric strings cleanly from 0 to target', () => {
+  assert.deepEqual(parseStatValue('24+'), {
+    prefix: '',
+    target: 24,
+    decimals: 0,
+    suffix: '+',
+    hasNumber: true,
+  });
+  assert.deepEqual(parseStatValue('60 fps'), {
+    prefix: '',
+    target: 60,
+    decimals: 0,
+    suffix: ' fps',
+    hasNumber: true,
+  });
+  assert.deepEqual(parseStatValue('9.1 / 10'), {
+    prefix: '',
+    target: 9.1,
+    decimals: 1,
+    suffix: ' / 10',
+    hasNumber: true,
+  });
+
+  assert.equal(formatStatProgress('24+', 0), '0+');
+  assert.equal(formatStatProgress('24+', 1), '24+');
+  assert.equal(formatStatProgress('60 fps', 0), '0 fps');
+  assert.equal(formatStatProgress('60 fps', 1), '60 fps');
+  assert.equal(formatStatProgress('4+ yrs', 1), '4+ yrs');
+  assert.equal(formatStatProgress('9.1%', 1), '9.1%');
+  const mid = Number.parseInt(formatStatProgress('60 fps', 0.5), 10);
+  assert.ok(mid > 45 && mid < 60, `expected eased midpoint > 45, got ${mid}`);
 });

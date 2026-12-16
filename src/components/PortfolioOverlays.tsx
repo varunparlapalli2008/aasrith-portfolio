@@ -4,18 +4,27 @@ import {
   ArrowUpRight,
   Check,
   Copy,
+  Download,
+  Mail,
   Menu,
+  MessageCircle,
   Printer,
   Volume2,
   VolumeX,
   X,
 } from 'lucide-react';
 import {
+  CERTIFICATIONS_AND_ACHIEVEMENTS,
   EXPERIENCE_TIMELINE,
   PORTFOLIO_PROFILE,
+  SERVICES,
   SKILL_GROUPS,
 } from '../data/portfolioData';
-import { validateContactForm, type ContactFormValues } from '../utils/portfolioLogic';
+import {
+  buildWhatsAppUrl,
+  validateContactForm,
+  type ContactFormValues,
+} from '../utils/portfolioLogic';
 
 interface PortfolioHeaderProps {
   view: 'home' | 'archive' | 'case-study';
@@ -44,91 +53,151 @@ export function PortfolioHeader({
   onOpenMenu,
   onBackFromCase,
 }: PortfolioHeaderProps) {
-  const navSurface = isLightHeader
-    ? 'bg-[#F8FAFC]/92 text-[#061310] border-[#064E3B]/12'
-    : 'bg-[#040B09]/88 text-[#F8FAFC] border-[#10B981]/15';
+  const capsuleSurface = isLightHeader
+    ? 'bg-[#F8FAFC]/90 text-[#061310] border-[#064E3B]/18 shadow-[0_10px_32px_rgba(6,19,16,0.10)]'
+    : 'bg-[#07110E]/88 text-[#F8FAFC] border-[#10B981]/20 shadow-[0_14px_40px_rgba(4,11,9,0.62)]';
 
-  const mutedText = isLightHeader ? 'text-[#4C665E] hover:text-[#061310]' : 'text-[#94ABA4] hover:text-[#F8FAFC]';
+  const navLinkClass = isLightHeader
+    ? 'text-[#3B524C] hover:text-[#061310]'
+    : 'text-[#9EB5AE] hover:text-[#F8FAFC]';
+
+  const iconBorderClass = isLightHeader
+    ? 'border-[#064E3B]/18 text-[#061310] hover:border-[#059669]'
+    : 'border-[#10B981]/20 text-[#9EB5AE] hover:text-[#F8FAFC] hover:border-[#10B981]/55';
+
+  const hasServices = SERVICES.length > 0;
 
   return (
-    <header
-      className={`fixed top-0 left-0 right-0 z-40 border-b transition-colors duration-300 ${navSurface}`}
-    >
-      {/* Scroll-linked hairline indicator */}
+    <header className="fixed top-0 left-0 right-0 z-40 pointer-events-none">
+      {/* Ultra-fine scroll-linked hairline indicator at very top edge */}
       <div
         aria-hidden="true"
         className="absolute top-0 left-0 h-[2px] bg-[#10B981] origin-left transition-transform duration-75"
         style={{ width: '100%', transform: `scaleX(${scrollProgress})` }}
       />
 
-      <div className="max-w-[1360px] mx-auto px-4 sm:px-10 h-16 sm:h-[72px] flex items-center justify-between gap-2">
-        {/* Left: Wordmark */}
+      <div className="max-w-[1380px] mx-auto px-4 sm:px-8 pt-3.5 sm:pt-4 flex items-center justify-between gap-4">
+        {/* Zone 1: Brand Wordmark inside harmonized frosted pill */}
         <button
           type="button"
           onClick={onNavigateHome}
-          className="font-display text-lg sm:text-xl font-semibold tracking-[-0.03em] flex items-center gap-0.5 cursor-pointer shrink-0"
+          className={`pointer-events-auto h-11 px-4 sm:px-5 rounded-full border backdrop-blur-md font-display text-base sm:text-lg font-semibold tracking-[-0.03em] flex items-center gap-0.5 cursor-pointer shrink-0 transition-colors duration-300 ${capsuleSurface}`}
         >
           <span>{PORTFOLIO_PROFILE.brandMark}</span>
           <span className="text-[#10B981]">.</span>
         </button>
 
-        {/* Center: Clean Single-Row Navigation */}
-        {view === 'case-study' ? (
-          <button
-            type="button"
-            onClick={onBackFromCase}
-            className={`hidden md:inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.14em] transition-colors cursor-pointer ${mutedText}`}
-          >
-            <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
-            Back to Portfolio
-          </button>
-        ) : (
-          <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-8">
-            <button
-              type="button"
-              onClick={() => onNavigateSection('selected-work')}
-              className={`text-sm font-medium transition-colors cursor-pointer ${mutedText}`}
+        {/* Zone 2: Reference-Styled Centered Floating Navigation Capsule */}
+        <div
+          className={`hidden lg:flex pointer-events-auto h-12 px-7 xl:px-8 rounded-full border backdrop-blur-md items-center transition-colors duration-300 ${capsuleSurface}`}
+        >
+          {view === 'case-study' ? (
+            <nav aria-label="Case study navigation" className="flex items-center gap-7">
+              <button
+                type="button"
+                onClick={onBackFromCase}
+                className={`inline-flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.18em] whitespace-nowrap shrink-0 transition-colors cursor-pointer ${navLinkClass}`}
+              >
+                <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Back to Work</span>
+              </button>
+              <button
+                type="button"
+                onClick={onNavigateArchive}
+                className={`font-mono text-[11px] font-medium uppercase tracking-[0.18em] whitespace-nowrap shrink-0 transition-colors cursor-pointer ${navLinkClass}`}
+              >
+                Archive
+              </button>
+              <button
+                type="button"
+                onClick={onOpenContact}
+                data-testid="header-talk-btn"
+                className={`inline-flex items-center gap-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.18em] whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                  isLightHeader
+                    ? 'text-[#061310] hover:text-[#059669]'
+                    : 'text-[#D7E6E1] hover:text-[#10B981]'
+                }`}
+              >
+                <span>Contact</span>
+                <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+              </button>
+            </nav>
+          ) : (
+            <nav
+              aria-label="Primary navigation"
+              className="flex items-center gap-6 xl:gap-8"
             >
-              Work
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigateSection('capabilities-lab')}
-              className={`text-sm font-medium transition-colors cursor-pointer ${mutedText}`}
-            >
-              Capabilities
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigateSection('experience-journal')}
-              className={`text-sm font-medium transition-colors cursor-pointer ${mutedText}`}
-            >
-              Experience
-            </button>
-            <button
-              type="button"
-              onClick={onNavigateArchive}
-              className={`text-sm font-medium transition-colors cursor-pointer ${
-                view === 'archive' ? 'text-[#10B981]' : mutedText
-              }`}
-            >
-              Archive
-            </button>
-          </nav>
-        )}
+              <button
+                type="button"
+                onClick={() => onNavigateSection('about-me')}
+                className={`font-mono text-[11px] font-medium uppercase tracking-[0.18em] whitespace-nowrap shrink-0 transition-colors cursor-pointer ${navLinkClass}`}
+              >
+                About
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigateSection('selected-work')}
+                className={`font-mono text-[11px] font-medium uppercase tracking-[0.18em] whitespace-nowrap shrink-0 transition-colors cursor-pointer ${navLinkClass}`}
+              >
+                Work
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigateSection('capabilities-lab')}
+                className={`font-mono text-[11px] font-medium uppercase tracking-[0.18em] whitespace-nowrap shrink-0 transition-colors cursor-pointer ${navLinkClass}`}
+              >
+                Skills
+              </button>
+              {hasServices && (
+                <button
+                  type="button"
+                  onClick={() => onNavigateSection('freelance-services')}
+                  className={`font-mono text-[11px] font-medium uppercase tracking-[0.18em] whitespace-nowrap shrink-0 transition-colors cursor-pointer ${navLinkClass}`}
+                >
+                  Services
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => onNavigateSection('experience-journal')}
+                className={`font-mono text-[11px] font-medium uppercase tracking-[0.18em] whitespace-nowrap shrink-0 transition-colors cursor-pointer ${navLinkClass}`}
+              >
+                Experience
+              </button>
+              <button
+                type="button"
+                onClick={onNavigateArchive}
+                className={`font-mono text-[11px] font-medium uppercase tracking-[0.18em] whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                  view === 'archive' ? 'text-[#10B981]' : navLinkClass
+                }`}
+              >
+                Archive
+              </button>
+              <button
+                type="button"
+                onClick={onOpenContact}
+                data-testid="header-talk-btn"
+                className={`inline-flex items-center gap-1 font-mono text-[11px] font-medium uppercase tracking-[0.18em] whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                  isLightHeader
+                    ? 'text-[#061310] hover:text-[#059669]'
+                    : 'text-[#E2ECE8] hover:text-[#10B981]'
+                }`}
+              >
+                <span>Contact</span>
+                <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+              </button>
+            </nav>
+          )}
+        </div>
 
-        {/* Right: Audio toggle (sm+), Let's Talk CTA, and Menu trigger — tuned to fit 390px cleanly */}
-        <div className="flex items-center gap-2 shrink-0">
+        {/* Zone 3: Harmonized Compact Sound + Menu Capsule Controls (with Contact on <lg) */}
+        <div className="pointer-events-auto flex items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={onToggleSound}
             aria-label={soundEnabled ? 'Mute subtle ambient sound' : 'Enable subtle ambient sound'}
             aria-pressed={soundEnabled}
-            className={`hidden sm:flex w-9 h-9 rounded-full border items-center justify-center transition-colors cursor-pointer ${
-              isLightHeader
-                ? 'border-[#064E3B]/20 text-[#061310] hover:border-[#059669]'
-                : 'border-[#10B981]/25 text-[#F8FAFC] hover:border-[#10B981]'
-            }`}
+            className={`hidden sm:flex w-11 h-11 rounded-full border backdrop-blur-md items-center justify-center transition-colors cursor-pointer ${capsuleSurface} ${iconBorderClass}`}
           >
             {soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
           </button>
@@ -136,14 +205,10 @@ export function PortfolioHeader({
           <button
             type="button"
             onClick={onOpenContact}
-            data-testid="header-talk-btn"
-            className={`btn-kinetic px-4 sm:px-5 py-2 text-xs whitespace-nowrap cursor-pointer ${
-              isLightHeader
-                ? 'bg-[#064E3B] text-[#F8FAFC]'
-                : 'bg-[#F8FAFC] text-[#040B09]'
-            }`}
+            className={`lg:hidden inline-flex items-center gap-1 h-11 px-4 rounded-full border backdrop-blur-md font-mono text-[10.5px] font-medium uppercase tracking-[0.16em] whitespace-nowrap transition-colors cursor-pointer ${capsuleSurface}`}
           >
-            <span>Let&apos;s Talk</span>
+            <span>Contact</span>
+            <ArrowUpRight className="w-3.5 h-3.5 text-[#10B981]" aria-hidden="true" />
           </button>
 
           <button
@@ -151,13 +216,9 @@ export function PortfolioHeader({
             onClick={onOpenMenu}
             data-testid="header-menu-btn"
             aria-label="Open navigation menu"
-            className={`inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-full border text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
-              isLightHeader
-                ? 'border-[#064E3B]/20 text-[#061310] hover:border-[#064E3B]/50'
-                : 'border-[#10B981]/25 text-[#F8FAFC] hover:border-[#10B981]/60'
-            }`}
+            className={`inline-flex items-center gap-2 h-11 px-4 rounded-full border backdrop-blur-md font-mono text-[11px] font-medium uppercase tracking-[0.16em] transition-colors cursor-pointer whitespace-nowrap ${capsuleSurface}`}
           >
-            <Menu className="w-3.5 h-3.5" aria-hidden="true" />
+            <Menu className="w-3.5 h-3.5 text-[#10B981]" aria-hidden="true" />
             <span>Menu</span>
           </button>
         </div>
@@ -198,11 +259,12 @@ export function MenuOverlay({
 
   const links = [
     { label: 'Overview', action: () => { onClose(); onNavigateHome(); } },
+    { label: 'About Me', action: () => { onClose(); onNavigateSection('about-me'); } },
     { label: 'Selected Work', action: () => { onClose(); onNavigateSection('selected-work'); } },
-    { label: 'Capabilities & Lab', action: () => { onClose(); onNavigateSection('capabilities-lab'); } },
-    { label: 'Experience & Notes', action: () => { onClose(); onNavigateSection('experience-journal'); } },
+    { label: 'Skills & Stack', action: () => { onClose(); onNavigateSection('capabilities-lab'); } },
+    { label: 'Experience & Education', action: () => { onClose(); onNavigateSection('experience-journal'); } },
     { label: 'Complete Archive', action: () => { onClose(); onNavigateArchive(); } },
-    { label: 'Resume / CV', action: () => { onClose(); onOpenResume(); } },
+    { label: 'Resume / PDF', action: () => { onClose(); onOpenResume(); } },
   ];
 
   return (
@@ -254,17 +316,33 @@ export function MenuOverlay({
               {PORTFOLIO_PROFILE.email}
             </p>
             <p className="mt-1 text-sm text-[#94ABA4]">{PORTFOLIO_PROFILE.location}</p>
-            <button
-              type="button"
-              onClick={() => {
-                onClose();
-                onOpenContact();
-              }}
-              className="mt-6 btn-kinetic px-6 py-3 bg-[#F8FAFC] text-[#040B09] cursor-pointer"
-            >
-              <span>Start a Project</span>
-              <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
-            </button>
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onOpenContact();
+                }}
+                className="btn-kinetic px-6 py-3 bg-[#F8FAFC] text-[#040B09] cursor-pointer"
+              >
+                <span>Start a Project</span>
+                <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+              </button>
+              {PORTFOLIO_PROFILE.whatsappNumber && (
+                <a
+                  href={buildWhatsAppUrl(
+                    PORTFOLIO_PROFILE.whatsappNumber,
+                    PORTFOLIO_PROFILE.whatsappMessage
+                  )}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-[#064E3B]/55 border border-[#10B981]/35 text-xs font-medium text-[#34D399] hover:bg-[#059669]/40 hover:text-[#F8FAFC] transition-colors"
+                >
+                  <MessageCircle className="w-4 h-4" aria-hidden="true" />
+                  <span>WhatsApp</span>
+                </a>
+              )}
+            </div>
           </div>
 
           <div className="flex flex-wrap gap-5 pt-4 border-t border-[#10B981]/18">
@@ -293,26 +371,57 @@ export function MenuOverlay({
 interface ContactDrawerProps {
   open: boolean;
   onClose: () => void;
+  initialProjectType?: string;
 }
 
-export function ContactDrawer({ open, onClose }: ContactDrawerProps) {
+const ENGAGEMENT_SCOPES = [
+  'WebGL & Interactive Launch',
+  'Interactive Websites & Portfolios',
+  'Full-Stack Web Applications',
+  'UI Design & Frontend Systems',
+  'Full-Time / Advisory Role',
+] as const;
+
+const BUDGET_RANGES = [
+  'Under $5k',
+  '$5k — $10k',
+  '$10k — $25k',
+  'Full-Time / Retainer',
+] as const;
+
+export function ContactDrawer({ open, onClose, initialProjectType }: ContactDrawerProps) {
   const [form, setForm] = useState<ContactFormValues>({
     name: '',
     email: '',
-    projectType: 'WebGL & Interactive Launch',
-    budget: '$10k — $25k',
+    projectType: initialProjectType || ENGAGEMENT_SCOPES[0],
+    budget: BUDGET_RANGES[2],
     message: '',
   });
   const [errors, setErrors] = useState<Partial<Record<keyof ContactFormValues, string>>>({});
   const [submitted, setSubmitted] = useState(false);
+  const [entered, setEntered] = useState(false);
+  const [emailCopied, setEmailCopied] = useState(false);
 
   useEffect(() => {
-    if (!open) return;
+    if (open && initialProjectType) {
+      setForm((prev) => ({ ...prev, projectType: initialProjectType }));
+    }
+  }, [open, initialProjectType]);
+
+  useEffect(() => {
+    if (!open) {
+      setEntered(false);
+      return;
+    }
+    const raf = window.requestAnimationFrame(() => setEntered(true));
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => {
+      window.cancelAnimationFrame(raf);
+      window.removeEventListener('keydown', onKey);
+    };
   }, [open, onClose]);
 
   if (!open) return null;
@@ -328,145 +437,323 @@ export function ContactDrawer({ open, onClose }: ContactDrawerProps) {
     setSubmitted(true);
   };
 
+  const handleCopyEmail = () => {
+    navigator.clipboard?.writeText(PORTFOLIO_PROFILE.email).catch(() => {});
+    setEmailCopied(true);
+    window.setTimeout(() => setEmailCopied(false), 2000);
+  };
+
+  const whatsappUrl = PORTFOLIO_PROFILE.whatsappNumber
+    ? buildWhatsAppUrl(PORTFOLIO_PROFILE.whatsappNumber, PORTFOLIO_PROFILE.whatsappMessage)
+    : '';
+
   return (
     <div
       role="dialog"
       aria-modal="true"
       aria-label="Start a project inquiry"
       data-testid="contact-drawer"
-      className="fixed inset-0 z-50 flex justify-end bg-[#040B09]/78"
+      className={`fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 lg:p-10 bg-[#040B09]/82 backdrop-blur-md transition-opacity duration-200 ${
+        entered ? 'opacity-100' : 'opacity-0'
+      }`}
       onClick={onClose}
     >
       <div
-        className="w-full max-w-lg h-full bg-[#0A1613] text-[#F8FAFC] border-l border-[#10B981]/20 p-6 sm:p-10 overflow-y-auto flex flex-col justify-between"
+        className={`relative w-full max-w-[1060px] max-h-[92vh] overflow-y-auto rounded-[28px] bg-[#071310] text-[#F8FAFC] border border-[#10B981]/22 shadow-[0_36px_120px_rgba(0,0,0,0.78)] transition-all duration-300 ease-out ${
+          entered ? 'translate-y-0 scale-100 opacity-100' : 'translate-y-4 scale-[0.985] opacity-0'
+        }`}
         onClick={(e) => e.stopPropagation()}
       >
-        <div>
-          <div className="flex items-center justify-between pb-6 border-b border-[#10B981]/18">
-            <div>
-              <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#10B981]">
-                Project Inquiry
+        <div className="grid grid-cols-1 lg:grid-cols-12">
+          {/* Left Architectural Column: Editorial Anchor + Always-Visible Direct Channels */}
+          <div className="order-2 lg:order-1 lg:col-span-5 bg-[#040B09]/70 border-t lg:border-t-0 lg:border-r border-[#10B981]/16 p-6 sm:p-9 lg:p-10 flex flex-col justify-between gap-8">
+            <div className="hidden lg:block">
+              <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#10B981]">
+                Project Inquiry · Direct Line
               </p>
-              <h2 className="mt-1 font-editorial text-3xl">Let&apos;s collaborate</h2>
+
+              <h2 className="mt-4 font-editorial text-4xl sm:text-[2.8rem] font-normal tracking-[-0.03em] leading-[1.05] text-[#F8FAFC]">
+                Let&apos;s build something{' '}
+                <span className="italic text-[#10B981]">tactile.</span>
+              </h2>
+
+              <p className="mt-4 text-sm text-[#9EB5AE] leading-relaxed max-w-[34ch]">
+                Share what you&apos;re building, your preferred scope, and timeline. I respond
+                within 24 hours with clear thoughts and availability.
+              </p>
             </div>
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Close contact drawer"
-              className="w-9 h-9 rounded-full border border-[#10B981]/25 flex items-center justify-center hover:border-[#10B981] transition-colors cursor-pointer"
-            >
-              <X className="w-4 h-4" />
-            </button>
+
+            {/* Direct Channels & Socials directly visible without scrolling */}
+            <div className="space-y-5 lg:pt-6 lg:border-t border-[#10B981]/15">
+              <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-[#6B857D]">
+                Direct Channels
+              </p>
+
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between gap-2 rounded-2xl bg-[#0A1613] border border-[#10B981]/18 px-4 py-3">
+                  <a
+                    href={`mailto:${PORTFOLIO_PROFILE.email}`}
+                    className="inline-flex items-center gap-2.5 text-xs sm:text-[13px] text-[#F8FAFC] hover:text-[#10B981] transition-colors truncate"
+                  >
+                    <Mail className="w-4 h-4 text-[#10B981] shrink-0" aria-hidden="true" />
+                    <span className="truncate">{PORTFOLIO_PROFILE.email}</span>
+                  </a>
+                  <button
+                    type="button"
+                    onClick={handleCopyEmail}
+                    aria-label="Copy email address"
+                    className="inline-flex items-center gap-1 font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#9EB5AE] hover:text-[#10B981] shrink-0 cursor-pointer"
+                  >
+                    {emailCopied ? (
+                      <>
+                        <Check className="w-3.5 h-3.5 text-[#34D399]" aria-hidden="true" />
+                        <span className="text-[#34D399]">Copied</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>Copy</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+
+                {whatsappUrl && (
+                  <a
+                    href={whatsappUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    data-testid="contact-whatsapp-link"
+                    className="flex items-center justify-between rounded-2xl bg-[#064E3B]/38 border border-[#10B981]/28 px-4 py-3 text-xs sm:text-[13px] font-medium text-[#D7E6E1] hover:bg-[#059669]/35 hover:text-[#F8FAFC] transition-colors"
+                  >
+                    <span className="inline-flex items-center gap-2.5">
+                      <MessageCircle className="w-4 h-4 text-[#34D399]" aria-hidden="true" />
+                      <span>WhatsApp Chat</span>
+                    </span>
+                    <ArrowUpRight className="w-4 h-4 text-[#34D399]" aria-hidden="true" />
+                  </a>
+                )}
+              </div>
+
+              <div className="pt-2 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-4">
+                  {PORTFOLIO_PROFILE.socials.map((s) => (
+                    <a
+                      key={s.label}
+                      href={s.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#84A198] hover:text-[#10B981] transition-colors"
+                    >
+                      {s.label}
+                    </a>
+                  ))}
+                </div>
+                <span className="font-mono text-[10.5px] text-[#5E7870]">
+                  {PORTFOLIO_PROFILE.location.split('·')[0].trim()}
+                </span>
+              </div>
+            </div>
           </div>
 
-          {submitted ? (
-            <div data-testid="contact-confirmation" className="py-12 space-y-4">
-              <div className="w-12 h-12 rounded-full bg-[#064E3B] text-[#10B981] flex items-center justify-center">
-                <Check className="w-6 h-6" />
+          {/* Right Workspace Column: Tactile Segmented Scope + Minimalist Underline Form */}
+          <div className="order-1 lg:order-2 lg:col-span-7 p-6 sm:p-9 lg:p-10 flex flex-col justify-between">
+            <div className="flex items-center justify-between pb-5 mb-6 border-b border-[#10B981]/14">
+              <div>
+                <p className="lg:hidden font-mono text-[10px] uppercase tracking-[0.18em] text-[#10B981] mb-1">
+                  Project Inquiry
+                </p>
+                <span className="font-editorial text-2xl lg:font-mono lg:text-[11px] lg:uppercase lg:tracking-[0.18em] text-[#F8FAFC] lg:text-[#84A198]">
+                  <span className="lg:hidden">Let&apos;s build together.</span>
+                  <span className="hidden lg:inline">Project Brief</span>
+                </span>
               </div>
-              <h3 className="font-editorial text-3xl">Brief received, {form.name}.</h3>
-              <p className="text-sm text-[#94ABA4] leading-relaxed">
-                Thank you for reaching out about <span className="text-[#F8FAFC]">{form.projectType}</span>. I typically respond within 24 hours with scope thoughts and availability.
-              </p>
               <button
                 type="button"
-                onClick={() => {
-                  setSubmitted(false);
-                  setForm({
-                    name: '',
-                    email: '',
-                    projectType: 'WebGL & Interactive Launch',
-                    budget: '$10k — $25k',
-                    message: '',
-                  });
-                  onClose();
-                }}
-                className="mt-4 btn-kinetic px-6 py-3 bg-[#F8FAFC] text-[#040B09] cursor-pointer"
+                onClick={onClose}
+                aria-label="Close contact drawer"
+                className="w-9 h-9 rounded-full border border-[#10B981]/25 flex items-center justify-center text-[#9EB5AE] hover:text-[#F8FAFC] hover:border-[#10B981] transition-colors cursor-pointer"
               >
-                <span>Return to Portfolio</span>
+                <X className="w-4 h-4" />
               </button>
             </div>
-          ) : (
-            <form onSubmit={handleSubmit} noValidate className="mt-7 space-y-5">
-              <div>
-                <label htmlFor="contact-name" className="block font-mono text-[11px] uppercase tracking-[0.14em] text-[#94ABA4] mb-2">
-                  Your Name
-                </label>
-                <input
-                  id="contact-name"
-                  type="text"
-                  value={form.name}
-                  onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  placeholder="Rohan Kulkarni"
-                  className="w-full rounded-xl bg-[#040B09] border border-[#064E3B] px-4 py-3 text-sm text-[#F8FAFC] placeholder:text-[#557068] focus:outline-none focus:border-[#10B981]"
-                />
-                {errors.name && <p className="mt-1.5 text-xs text-[#34D399]">{errors.name}</p>}
+
+            {submitted ? (
+              <div data-testid="contact-confirmation" className="my-auto py-8 space-y-5">
+                <div className="w-12 h-12 rounded-full bg-[#064E3B] text-[#10B981] flex items-center justify-center">
+                  <Check className="w-6 h-6" />
+                </div>
+                <h3 className="font-editorial text-3xl sm:text-4xl text-[#F8FAFC]">
+                  Brief received, {form.name}.
+                </h3>
+                <p className="text-sm text-[#9EB5AE] leading-relaxed max-w-[46ch]">
+                  Thank you for reaching out about{' '}
+                  <span className="text-[#F8FAFC] font-medium">{form.projectType}</span> (
+                  <span className="text-[#34D399]">{form.budget}</span>). I typically reply within
+                  24 hours with scope notes and next steps.
+                </p>
+                <div className="pt-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSubmitted(false);
+                      setForm({
+                        name: '',
+                        email: '',
+                        projectType: ENGAGEMENT_SCOPES[0],
+                        budget: BUDGET_RANGES[2],
+                        message: '',
+                      });
+                      onClose();
+                    }}
+                    className="btn-kinetic px-7 py-3.5 bg-[#F8FAFC] text-[#040B09] cursor-pointer"
+                  >
+                    <span>Return to Portfolio</span>
+                  </button>
+                </div>
               </div>
+            ) : (
+              <form onSubmit={handleSubmit} noValidate className="space-y-6">
+                {/* Tactile Scope Selector */}
+                <div>
+                  <span className="block font-mono text-[10.5px] uppercase tracking-[0.16em] text-[#84A198] mb-2.5">
+                    01 · What are we building?
+                  </span>
+                  <div
+                    role="radiogroup"
+                    aria-label="Engagement scope"
+                    className="flex flex-wrap gap-2"
+                  >
+                    {ENGAGEMENT_SCOPES.map((scope) => {
+                      const active = form.projectType === scope;
+                      return (
+                        <button
+                          key={scope}
+                          type="button"
+                          role="radio"
+                          aria-checked={active}
+                          onClick={() => setForm((prev) => ({ ...prev, projectType: scope }))}
+                          className={`px-3.5 py-2 rounded-xl border text-xs font-medium transition-colors cursor-pointer ${
+                            active
+                              ? 'bg-[#10B981]/16 border-[#10B981] text-[#F8FAFC]'
+                              : 'bg-[#040B09]/55 border-[#064E3B]/70 text-[#9EB5AE] hover:text-[#F8FAFC] hover:border-[#10B981]/45'
+                          }`}
+                        >
+                          {scope}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
 
-              <div>
-                <label htmlFor="contact-email" className="block font-mono text-[11px] uppercase tracking-[0.14em] text-[#94ABA4] mb-2">
-                  Email Address
-                </label>
-                <input
-                  id="contact-email"
-                  type="email"
-                  value={form.email}
-                  onChange={(e) => setForm({ ...form, email: e.target.value })}
-                  placeholder="rohan@studio.io"
-                  className="w-full rounded-xl bg-[#040B09] border border-[#064E3B] px-4 py-3 text-sm text-[#F8FAFC] placeholder:text-[#557068] focus:outline-none focus:border-[#10B981]"
-                />
-                {errors.email && <p className="mt-1.5 text-xs text-[#34D399]">{errors.email}</p>}
-              </div>
+                {/* Inline Budget / Engagement Tier Selector */}
+                <div>
+                  <span className="block font-mono text-[10.5px] uppercase tracking-[0.16em] text-[#84A198] mb-2.5">
+                    02 · Scope / Budget Range
+                  </span>
+                  <div
+                    role="radiogroup"
+                    aria-label="Budget range"
+                    className="flex flex-wrap gap-2"
+                  >
+                    {BUDGET_RANGES.map((tier) => {
+                      const active = form.budget === tier;
+                      return (
+                        <button
+                          key={tier}
+                          type="button"
+                          role="radio"
+                          aria-checked={active}
+                          onClick={() => setForm((prev) => ({ ...prev, budget: tier }))}
+                          className={`px-3.5 py-2 rounded-xl border font-mono text-[11px] transition-colors cursor-pointer whitespace-nowrap ${
+                            active
+                              ? 'bg-[#10B981]/16 border-[#10B981] text-[#34D399]'
+                              : 'bg-[#040B09]/55 border-[#064E3B]/70 text-[#84A198] hover:text-[#F8FAFC] hover:border-[#10B981]/45'
+                          }`}
+                        >
+                          {tier}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
 
-              <div>
-                <label htmlFor="contact-type" className="block font-mono text-[11px] uppercase tracking-[0.14em] text-[#94ABA4] mb-2">
-                  Engagement Scope
-                </label>
-                <select
-                  id="contact-type"
-                  value={form.projectType}
-                  onChange={(e) => setForm({ ...form, projectType: e.target.value })}
-                  className="w-full rounded-xl bg-[#040B09] border border-[#064E3B] px-4 py-3 text-sm text-[#F8FAFC] focus:outline-none focus:border-[#10B981]"
-                >
-                  <option>WebGL &amp; Interactive Launch</option>
-                  <option>Full-Stack Product Engineering</option>
-                  <option>Design System &amp; Motion Craft</option>
-                  <option>Full-Time / Advisory Role</option>
-                </select>
-              </div>
+                {/* Two-Column Minimalist Underline Name & Email */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-1">
+                  <div>
+                    <label
+                      htmlFor="contact-name"
+                      className="block font-mono text-[10.5px] uppercase tracking-[0.16em] text-[#84A198] mb-1.5"
+                    >
+                      03 · Your Name
+                    </label>
+                    <input
+                      id="contact-name"
+                      type="text"
+                      value={form.name}
+                      onChange={(e) => setForm({ ...form, name: e.target.value })}
+                      placeholder="Rohan Kulkarni"
+                      className="w-full bg-transparent border-b border-[#064E3B] py-2.5 text-sm text-[#F8FAFC] placeholder:text-[#4D6960] focus:outline-none focus:border-[#10B981] transition-colors"
+                    />
+                    {errors.name && <p className="mt-1.5 text-xs text-[#34D399]">{errors.name}</p>}
+                  </div>
 
-              <div>
-                <label htmlFor="contact-message" className="block font-mono text-[11px] uppercase tracking-[0.14em] text-[#94ABA4] mb-2">
-                  Project Details
-                </label>
-                <textarea
-                  id="contact-message"
-                  rows={4}
-                  value={form.message}
-                  onChange={(e) => setForm({ ...form, message: e.target.value })}
-                  placeholder="Tell me about the product, goals, and timeline..."
-                  className="w-full rounded-xl bg-[#040B09] border border-[#064E3B] px-4 py-3 text-sm text-[#F8FAFC] placeholder:text-[#557068] focus:outline-none focus:border-[#10B981] resize-none"
-                />
-                {errors.message && <p className="mt-1.5 text-xs text-[#34D399]">{errors.message}</p>}
-              </div>
+                  <div>
+                    <label
+                      htmlFor="contact-email"
+                      className="block font-mono text-[10.5px] uppercase tracking-[0.16em] text-[#84A198] mb-1.5"
+                    >
+                      04 · Email Address
+                    </label>
+                    <input
+                      id="contact-email"
+                      type="email"
+                      value={form.email}
+                      onChange={(e) => setForm({ ...form, email: e.target.value })}
+                      placeholder="rohan@studio.io"
+                      className="w-full bg-transparent border-b border-[#064E3B] py-2.5 text-sm text-[#F8FAFC] placeholder:text-[#4D6960] focus:outline-none focus:border-[#10B981] transition-colors"
+                    />
+                    {errors.email && <p className="mt-1.5 text-xs text-[#34D399]">{errors.email}</p>}
+                  </div>
+                </div>
 
-              <button
-                type="submit"
-                data-testid="contact-submit-btn"
-                className="w-full btn-kinetic py-3.5 bg-[#10B981] text-[#040B09] font-semibold cursor-pointer"
-              >
-                <span>Send Project Inquiry</span>
-                <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
-              </button>
-            </form>
-          )}
-        </div>
+                {/* Minimalist Architectural Message Box */}
+                <div>
+                  <label
+                    htmlFor="contact-message"
+                    className="block font-mono text-[10.5px] uppercase tracking-[0.16em] text-[#84A198] mb-2"
+                  >
+                    05 · Project Details
+                  </label>
+                  <textarea
+                    id="contact-message"
+                    rows={3}
+                    value={form.message}
+                    onChange={(e) => setForm({ ...form, message: e.target.value })}
+                    placeholder="Tell me about the product, goals, and target launch window..."
+                    className="w-full rounded-2xl bg-[#040B09]/65 border border-[#064E3B] px-4 py-3 text-sm text-[#F8FAFC] placeholder:text-[#4D6960] focus:outline-none focus:border-[#10B981] resize-none transition-colors"
+                  />
+                  {errors.message && (
+                    <p className="mt-1.5 text-xs text-[#34D399]">{errors.message}</p>
+                  )}
+                </div>
 
-        <div className="pt-8 mt-8 border-t border-[#10B981]/18 text-xs text-[#84A198]">
-          Prefer email directly?{' '}
-          <a href={`mailto:${PORTFOLIO_PROFILE.email}`} className="text-[#F8FAFC] underline underline-offset-4 hover:text-[#10B981]">
-            {PORTFOLIO_PROFILE.email}
-          </a>
+                <div className="pt-1 flex flex-wrap items-center justify-between gap-4">
+                  <button
+                    type="submit"
+                    data-testid="contact-submit-btn"
+                    className="w-full sm:w-auto btn-kinetic px-8 py-3.5 bg-[#10B981] text-[#040B09] font-semibold cursor-pointer"
+                  >
+                    <span>Send Project Inquiry</span>
+                    <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                  <span className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#6B857D]">
+                    Replies within 24h
+                  </span>
+                </div>
+              </form>
+            )}
+          </div>
         </div>
       </div>
     </div>
@@ -514,7 +801,7 @@ export function ResumeModal({ open, onClose }: ResumeModalProps) {
         <div className="px-6 sm:px-9 py-5 border-b border-[#064E3B]/12 flex items-center justify-between gap-4">
           <div>
             <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-[#059669]">
-              Curriculum Vitae · Editable Dummy Data
+              Curriculum Vitae
             </p>
             <h2 className="font-editorial text-2xl sm:text-3xl">{PORTFOLIO_PROFILE.fullName}</h2>
           </div>
@@ -528,14 +815,27 @@ export function ResumeModal({ open, onClose }: ResumeModalProps) {
               {copied ? <Check className="w-3.5 h-3.5 text-[#059669]" /> : <Copy className="w-3.5 h-3.5" />}
               <span>{copied ? 'Copied' : 'Email'}</span>
             </button>
-            <button
-              type="button"
-              onClick={() => window.print()}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#064E3B] text-[#F8FAFC] text-xs font-medium hover:bg-[#059669] transition-colors cursor-pointer"
-            >
-              <Printer className="w-3.5 h-3.5" />
-              Print / PDF
-            </button>
+            {PORTFOLIO_PROFILE.resumePdfUrl ? (
+              <a
+                href={PORTFOLIO_PROFILE.resumePdfUrl}
+                download={PORTFOLIO_PROFILE.resumeFileName}
+                data-testid="resume-download-pdf-btn"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#064E3B] text-[#F8FAFC] text-xs font-medium hover:bg-[#059669] transition-colors cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Download PDF</span>
+              </a>
+            ) : (
+              <button
+                type="button"
+                onClick={() => window.print()}
+                data-testid="resume-download-pdf-btn"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#064E3B] text-[#F8FAFC] text-xs font-medium hover:bg-[#059669] transition-colors cursor-pointer"
+              >
+                <Printer className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Save / Print PDF</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={onClose}
@@ -566,7 +866,12 @@ export function ResumeModal({ open, onClose }: ResumeModalProps) {
               {EXPERIENCE_TIMELINE.map((exp) => (
                 <div key={exp.id} className="pb-5 border-b border-[#064E3B]/12 last:border-b-0">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <p className="font-display text-lg font-semibold">{exp.role}</p>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="font-display text-lg font-semibold">{exp.role}</p>
+                      <span className="font-mono text-[10px] uppercase tracking-[0.12em] px-2 py-0.5 rounded-full bg-[#ECF3F1] text-[#059669]">
+                        {exp.type}
+                      </span>
+                    </div>
                     <span className="font-mono text-xs text-[#4C665E]">{exp.period}</span>
                   </div>
                   <p className="text-xs font-medium text-[#4C665E] mt-0.5">
@@ -581,7 +886,7 @@ export function ResumeModal({ open, onClose }: ResumeModalProps) {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             <div>
               <h3 className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#059669] mb-3">
-                Core Capabilities
+                Skills &amp; Stack
               </h3>
               <div className="space-y-2.5 text-xs text-[#2A3F39]">
                 {SKILL_GROUPS.map((g) => (
@@ -596,14 +901,19 @@ export function ResumeModal({ open, onClose }: ResumeModalProps) {
                 Education &amp; Recognition
               </h3>
               {PORTFOLIO_PROFILE.education.map((edu) => (
-                <div key={edu.degree} className="mb-3 text-xs text-[#2A3F39]">
+                <div key={edu.id} className="mb-3 text-xs text-[#2A3F39]">
                   <p className="font-semibold text-[#061310]">{edu.degree}</p>
-                  <p>{edu.institution} ({edu.period})</p>
+                  <p>
+                    {edu.college} ({edu.years})
+                    {edu.grade ? ` · ${edu.grade}` : ''}
+                  </p>
                 </div>
               ))}
               <ul className="space-y-1 text-xs text-[#2A3F39]">
-                {PORTFOLIO_PROFILE.awards.map((award) => (
-                  <li key={award}>· {award}</li>
+                {CERTIFICATIONS_AND_ACHIEVEMENTS.map((item) => (
+                  <li key={item.id}>
+                    · [{item.category}] {item.title} ({item.year})
+                  </li>
                 ))}
               </ul>
             </div>
@@ -623,7 +933,8 @@ export function RouteTransitionCurtain({ active }: { active: boolean }) {
     >
       <div className="flex flex-col items-center gap-3">
         <span className="font-editorial text-4xl text-[#F8FAFC] tracking-[-0.03em]">
-          Aarav<span className="text-[#10B981]">.</span>
+          {PORTFOLIO_PROFILE.brandMark}
+          <span className="text-[#10B981]">.</span>
         </span>
         <div className="w-16 h-[2px] bg-[#10B981]" />
       </div>

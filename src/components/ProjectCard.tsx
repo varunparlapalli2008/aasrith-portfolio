@@ -1,10 +1,11 @@
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Github } from 'lucide-react';
 import type { PortfolioProject } from '../data/portfolioData';
 
 interface ProjectCardProps {
   project: PortfolioProject;
   indexLabel?: string;
   aspectClass?: string;
+  mediaParallaxRef?: React.RefObject<HTMLDivElement | null>;
   onSelect: (slug: string) => void;
 }
 
@@ -89,6 +90,7 @@ export function ProjectCard({
   project,
   indexLabel,
   aspectClass = 'aspect-[16/10]',
+  mediaParallaxRef,
   onSelect,
 }: ProjectCardProps) {
   return (
@@ -100,21 +102,28 @@ export function ProjectCard({
         className="w-full text-left focus:outline-none cursor-pointer"
       >
         <div
-          className={`relative w-full ${aspectClass} rounded-[22px] overflow-hidden bg-[#0A1613] border border-[#10B981]/16 transition-colors duration-300 group-hover:border-[#10B981]/50`}
+          className={`relative w-full ${aspectClass} rounded-[22px] overflow-hidden bg-[#0A1613] border border-[#10B981]/16 transition-colors duration-300 group-hover:border-[#10B981]/50 shadow-[0_24px_60px_rgba(4,11,9,0.52)]`}
         >
-          {project.thumbnail ? (
-            <img
-              src={project.thumbnail}
-              alt={`${project.title} — ${project.summary}`}
-              loading="lazy"
-              referrerPolicy="no-referrer"
-              className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.045]"
-            />
-          ) : project.proceduralArt ? (
-            <div className="w-full h-full transition-transform duration-700 ease-out group-hover:scale-[1.04]">
-              <ProceduralProjectArt kind={project.proceduralArt} title={project.title} />
-            </div>
-          ) : null}
+          <div ref={mediaParallaxRef} className="w-full h-full will-change-transform">
+            {project.thumbnail ? (
+              <img
+                src={project.thumbnail}
+                alt={`${project.title} — ${project.summary}`}
+                loading="lazy"
+                referrerPolicy="no-referrer"
+                className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.045]"
+              />
+            ) : project.proceduralArt ? (
+              <div className="w-full h-full transition-transform duration-700 ease-out group-hover:scale-[1.04]">
+                <ProceduralProjectArt kind={project.proceduralArt} title={project.title} />
+              </div>
+            ) : null}
+          </div>
+
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-[#34D399] to-transparent origin-center scale-x-0 group-hover:scale-x-100 group-focus-visible:scale-x-100 transition-transform duration-500 ease-out z-10"
+          />
 
           <div
             aria-hidden="true"
@@ -145,6 +154,40 @@ export function ProjectCard({
           {project.summary}
         </p>
       </button>
+
+      {/* Tech Stack + Direct Links Row */}
+      <div className="mt-3.5 pt-3 border-t border-[#10B981]/12 flex flex-wrap items-center justify-between gap-3">
+        <p className="font-mono text-[11px] text-[#6B857D] truncate max-w-[65%]">
+          {project.techStack.slice(0, 4).join(' · ')}
+        </p>
+
+        <div className="flex items-center gap-3.5 shrink-0">
+          {project.githubUrl && (
+            <a
+              href={project.githubUrl}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={`${project.title} GitHub repository`}
+              className="inline-flex items-center gap-1 font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#8EA8A0] hover:text-[#10B981] transition-colors"
+            >
+              <Github className="w-3 h-3" aria-hidden="true" />
+              <span>Code</span>
+            </a>
+          )}
+          {project.liveUrl && !project.liveUrl.startsWith('#') && (
+            <a
+              href={project.liveUrl}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={`${project.title} live demo`}
+              className="inline-flex items-center gap-1 font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#34D399] hover:text-[#F8FAFC] transition-colors"
+            >
+              <span>Demo</span>
+              <ArrowUpRight className="w-3 h-3" aria-hidden="true" />
+            </a>
+          )}
+        </div>
+      </div>
     </article>
   );
 }

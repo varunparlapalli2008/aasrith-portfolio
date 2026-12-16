@@ -1,4 +1,8 @@
+import type { MonogramLetter } from '../components/HeroPebbleMonogram3D';
+
 export type ProjectCategory = 'All' | 'Web & 3D' | 'Product Design' | 'AI & Systems' | 'Creative Code';
+export type ExperienceType = 'Full-Time' | 'Internship' | 'Freelance';
+export type AchievementFilter = 'All' | 'Certification' | 'Award' | 'Hackathon' | 'Workshop';
 
 export interface CaseStudySlide {
   id: string;
@@ -26,6 +30,7 @@ export interface PortfolioProject {
   services: string[];
   techStack: string[];
   links: Array<{ label: string; url: string }>;
+  githubUrl?: string;
   liveUrl: string;
   theme: {
     bg: string;
@@ -38,8 +43,18 @@ export interface PortfolioProject {
   slides: CaseStudySlide[];
 }
 
+export interface EducationItem {
+  id: string;
+  college: string;
+  degree: string;
+  years: string;
+  grade?: string;
+  achievements: string[];
+}
+
 export interface ExperienceItem {
   id: string;
+  type: ExperienceType;
   period: string;
   role: string;
   company: string;
@@ -56,6 +71,24 @@ export interface SkillGroup {
   items: string[];
 }
 
+export interface AchievementItem {
+  id: string;
+  category: Exclude<AchievementFilter, 'All'>;
+  title: string;
+  issuer: string;
+  year: string;
+  detail?: string;
+  url?: string;
+}
+
+export interface ServiceItem {
+  id: string;
+  index: string;
+  title: string;
+  description: string;
+  deliverables: string[];
+}
+
 export interface TestimonialItem {
   id: string;
   quote: string;
@@ -66,54 +99,87 @@ export interface TestimonialItem {
 }
 
 /**
- * CENTRALIZED DUMMY PORTFOLIO DATA
- * Replace any field below with your original details whenever ready —
- * every view, section, case study, and resume preview updates automatically.
+ * CENTRALIZED PORTFOLIO DATA SOURCE
+ * Every section across Hero, About Me, Education, Skills, Projects, Experience,
+ * Certifications & Achievements, Conditional Services, Resume PDF, WhatsApp/Email Contact,
+ * and Social Links reads directly from this configuration.
  */
 export const PORTFOLIO_PROFILE = {
   brandMark: 'AARAV',
   fullName: 'Aarav Varma',
-  monogram: 'D', // Default showcase initial matching the 3D particle monogram reference; users can switch letters live
+  monogram: 'D' as MonogramLetter,
   role: 'Creative Developer & Product Engineer',
   location: 'Hyderabad, India · Available Worldwide',
+  profilePhoto: '/src/assets/images/emerald_dev_avatar_1797409069328.jpg',
   email: 'hello@aaravvarma.dev',
+  whatsappNumber: '+919876543210',
+  whatsappMessage: 'Hi! I viewed your portfolio and would like to connect regarding an opportunity or project.',
+  resumePdfUrl: '', // Set e.g. '/resume.pdf' when a PDF file is placed in public/, otherwise Print / Save PDF opens cleanly
+  resumeFileName: 'Resume.pdf',
+  heroHeadline: {
+    prefix: 'Designing',
+    accent: 'tactile',
+    suffix: 'software that moves with intent.',
+  },
   heroLead:
     'I craft interactive 3D web experiences, kinetic interfaces, and full-stack digital products that make ideas unforgettable.',
   boldHeadlineLine1: 'Bold Ideas,',
   boldHeadlineLine2: 'Brought to Life',
   approachSummary:
     'Combining creative engineering, real-time WebGL, motion choreography, and clean product architecture to build web experiences that feel tactile, fluid, and unmistakably distinct.',
-  philosophyHeadline: 'Where Creative Ideas Become Immersive Experiences',
-  philosophyBody1:
+  aboutShortIntro:
+    'Every great digital product is remembered by how effortlessly it responds — pairing kinetic WebGL storytelling, crisp typography, and resilient engineering into one cohesive craft.',
+  aboutHighlightWords: ['kinetic', 'storytelling,', 'cohesive'],
+  aboutDetailedBackground: [
     'I do not chase templates or build interfaces that blend into the feed. Every project starts with spatial composition, tactile motion curves, and engineered performance so visitors remember how the product felt.',
-  philosophyBody2:
-    'From interactive 3D launch stages and design systems to production React & TypeScript applications, I bridge visual direction and systems engineering end to end.',
-  philosophyImage: '/src/assets/images/emerald_studio_portrait_1797346121834.jpg',
+    'From interactive 3D launch stages and design systems to production React, TypeScript & Node.js applications, I bridge visual direction and systems engineering end to end.',
+  ],
+  aboutImage: '/src/assets/images/emerald_studio_portrait_1797346121834.jpg',
+  collaborationPillars: {
+    left: {
+      kicker: '01 · Product Engineering',
+      title: 'Architecture that scales cleanly',
+      description:
+        'Production React & TypeScript applications, resilient APIs, and accessible component libraries built for velocity.',
+      ctaLabel: 'Resume / PDF',
+    },
+    right: {
+      kicker: '02 · Interactive Direction',
+      title: 'Motion & 3D that stays memorable',
+      description:
+        'Custom WebGL hero stages, scroll-choreographed launch narratives, and tactile particle physics crafted for 60fps.',
+      ctaLabel: 'Start a Project',
+    },
+  },
+  skillsHeading: 'Engineering tactile interfaces from pixels to shaders.',
+  skillsSummary:
+    'Core technical domains, programming languages, production frameworks, and daily developer tooling.',
+  experienceHeading: 'Craft built across jobs, internships & studio builds.',
   stats: [
     { value: '24+', label: 'Shipped Digital Products' },
     { value: '60 fps', label: 'Motion & WebGL Target' },
     { value: '4+ yrs', label: 'Design & Full-Stack Craft' },
-    { value: '12+', label: 'Global Client Collaborations' },
+    { value: '12+', label: 'Global Collaborations' },
   ],
   socials: [
-    { label: 'GitHub', url: 'https://github.com' },
     { label: 'LinkedIn', url: 'https://linkedin.com' },
+    { label: 'GitHub', url: 'https://github.com' },
+    { label: 'LeetCode', url: 'https://leetcode.com' },
     { label: 'X / Twitter', url: 'https://x.com' },
-    { label: 'Dribbble', url: 'https://dribbble.com' },
   ],
   education: [
     {
-      period: '2022 — 2026',
+      id: 'edu-1',
+      college: 'Institute of Digital Engineering, Hyderabad',
       degree: 'B.Tech in Computer Science & Interactive Systems',
-      institution: 'Institute of Digital Engineering, Hyderabad',
-      honors: 'Dean’s Honor List · Lead, Creative Coding Collective',
+      years: '2022 — 2026',
+      grade: 'CGPA 9.1 / 10',
+      achievements: [
+        'Dean’s Honor List across four consecutive semesters',
+        'Lead Coordinator, Creative Coding & Systems Collective',
+      ],
     },
-  ],
-  awards: [
-    'Site of the Day Nominee — Interactive Craft Showcase 2026',
-    'Best Experimental WebGL Build — Front-End Summit 2025',
-    '1st Place — National Product Engineering Hackathon 2025',
-  ],
+  ] as EducationItem[],
 };
 
 export const PROJECTS: PortfolioProject[] = [
@@ -143,6 +209,7 @@ export const PROJECTS: PortfolioProject[] = [
       { label: 'Design System Notes', url: '#velora-system' },
       { label: 'GitHub Architecture', url: 'https://github.com' },
     ],
+    githubUrl: 'https://github.com',
     liveUrl: 'https://example.com/velora-ai',
     theme: {
       bg: '#13100E',
@@ -221,6 +288,7 @@ export const PROJECTS: PortfolioProject[] = [
       { label: 'Interactive Prototype', url: '#kinetix-proto' },
       { label: 'Motion Spec', url: '#kinetix-motion' },
     ],
+    githubUrl: 'https://github.com',
     liveUrl: 'https://example.com/kinetix-motion',
     theme: {
       bg: '#101217',
@@ -298,6 +366,7 @@ export const PROJECTS: PortfolioProject[] = [
       { label: 'Live Product Site', url: '#nova-live' },
       { label: 'Component Docs', url: '#nova-docs' },
     ],
+    githubUrl: 'https://github.com',
     liveUrl: 'https://example.com/nova-workspace',
     theme: {
       bg: '#0C0F18',
@@ -364,6 +433,7 @@ export const PROJECTS: PortfolioProject[] = [
       { label: 'Field Guide Preview', url: '#verdant-guide' },
       { label: 'Technical Breakdown', url: '#verdant-tech' },
     ],
+    githubUrl: 'https://github.com',
     liveUrl: 'https://example.com/verdant-archive',
     theme: {
       bg: '#0E1510',
@@ -430,6 +500,7 @@ export const PROJECTS: PortfolioProject[] = [
       { label: 'Brand Guidelines', url: '#solstice-brand' },
       { label: 'Live Experience', url: '#solstice-live' },
     ],
+    githubUrl: 'https://github.com',
     liveUrl: 'https://example.com/solstice-exchange',
     theme: {
       bg: '#E8E9FA',
@@ -496,6 +567,7 @@ export const PROJECTS: PortfolioProject[] = [
       { label: 'Director Reel', url: '#prism-reel' },
       { label: 'Making-Of Notes', url: '#prism-notes' },
     ],
+    githubUrl: 'https://github.com',
     liveUrl: 'https://example.com/prism-kinetic',
     theme: {
       bg: '#F4E3E6',
@@ -562,6 +634,7 @@ export const PROJECTS: PortfolioProject[] = [
       { label: 'Try Interactive Lab Below', url: '#interactive-lab' },
       { label: 'Physics Source Notes', url: 'https://github.com' },
     ],
+    githubUrl: 'https://github.com',
     liveUrl: '#interactive-lab',
     theme: {
       bg: '#110F1D',
@@ -620,6 +693,7 @@ export const PROJECTS: PortfolioProject[] = [
       { label: 'Live Demo on Home', url: '#collaboration-pathways' },
       { label: 'Algorithm Specs', url: 'https://github.com' },
     ],
+    githubUrl: 'https://github.com',
     liveUrl: '#collaboration-pathways',
     theme: {
       bg: '#F7F8FC',
@@ -659,6 +733,7 @@ export const PROJECTS: PortfolioProject[] = [
 export const EXPERIENCE_TIMELINE: ExperienceItem[] = [
   {
     id: 'exp-1',
+    type: 'Full-Time',
     period: '2025 — Present',
     role: 'Creative Frontend Engineer',
     company: 'Atelier Flux Studio',
@@ -672,8 +747,9 @@ export const EXPERIENCE_TIMELINE: ExperienceItem[] = [
   },
   {
     id: 'exp-2',
+    type: 'Internship',
     period: '2024 — 2025',
-    role: 'Full-Stack Product Developer',
+    role: 'Full-Stack Product Developer Intern',
     company: 'Kestrel Labs',
     location: 'Bengaluru / Hybrid',
     summary:
@@ -685,9 +761,10 @@ export const EXPERIENCE_TIMELINE: ExperienceItem[] = [
   },
   {
     id: 'exp-3',
+    type: 'Freelance',
     period: '2023 — 2024',
-    role: 'Interactive UI Engineer (Freelance)',
-    company: 'Independent Practice',
+    role: 'Interactive UI Engineer',
+    company: 'Independent Freelance Practice',
     location: 'Hyderabad, India',
     summary:
       'Designed and built bespoke portfolios, interactive editorial stories, and SaaS landing pages for early-stage founders.',
@@ -700,32 +777,96 @@ export const EXPERIENCE_TIMELINE: ExperienceItem[] = [
 
 export const SKILL_GROUPS: SkillGroup[] = [
   {
-    id: 'creative-tech',
+    id: 'technical-skills',
     index: '01',
-    title: 'Interactive & 3D Web',
-    description: 'Real-time spatial scenes, procedural shaders, particle physics, and scroll choreography.',
-    items: ['Three.js / WebGL', 'GLSL Shaders', 'Canvas 2D Physics', 'SVG Motion Paths', 'Web Audio API'],
+    title: 'Technical Skills',
+    description: 'Core engineering competencies spanning full-stack web architecture, interactive 3D/WebGL, and UI performance.',
+    items: ['Full-Stack Web Engineering', 'Real-Time 3D & WebGL', 'Data Structures & Algorithms', 'REST API Architecture', 'Responsive UI Systems'],
   },
   {
-    id: 'frontend-eng',
+    id: 'languages',
     index: '02',
-    title: 'Frontend Engineering',
-    description: 'Type-safe component architectures engineered for 60fps fluidity and WCAG accessibility.',
-    items: ['React 19', 'TypeScript', 'Next.js / Vite', 'Tailwind CSS', 'Motion / Framer'],
+    title: 'Languages',
+    description: 'Strongly typed application languages, styling primitives, database queries, and shader programming.',
+    items: ['TypeScript', 'JavaScript (ES2024)', 'Python', 'HTML5 / CSS3', 'SQL & GLSL'],
   },
   {
-    id: 'fullstack-sys',
+    id: 'frameworks',
     index: '03',
-    title: 'Backend & Product Systems',
-    description: 'End-to-end APIs, resilient state management, automated testing, and cloud deployment.',
-    items: ['Node.js & Express', 'PostgreSQL / Firestore', 'REST & WebSockets', 'Node Test Runner', 'CI/CD & Cloud Run'],
+    title: 'Frameworks & Libraries',
+    description: 'Production UI frameworks, server runtimes, and real-time rendering engines shipped across projects.',
+    items: ['React 19', 'Next.js', 'Node.js & Express', 'Three.js', 'Tailwind CSS'],
   },
   {
-    id: 'design-craft',
+    id: 'tools',
     index: '04',
-    title: 'Design & Art Direction',
-    description: 'Editorial typography, tactile motion curves, prototyping, and cohesive visual systems.',
-    items: ['Figma Systems', 'Interaction Choreography', 'Editorial Grid Layout', 'Design Tokens', 'Rapid Prototyping'],
+    title: 'Tools & Platforms',
+    description: 'Version control, cloud databases, prototyping environments, and automated testing workflows.',
+    items: ['Git & GitHub', 'Vite', 'Firebase / PostgreSQL', 'Figma', 'Docker & Cloud Run'],
+  },
+];
+
+export const CERTIFICATIONS_AND_ACHIEVEMENTS: AchievementItem[] = [
+  {
+    id: 'ach-1',
+    category: 'Award',
+    title: 'Site of the Day Nominee — Interactive Craft Showcase',
+    issuer: 'Web Design Guild',
+    year: '2026',
+    detail: 'Recognized for 60fps shader choreography and editorial grid system.',
+  },
+  {
+    id: 'ach-2',
+    category: 'Hackathon',
+    title: '1st Place — National Product Engineering Hackathon',
+    issuer: 'TechSummit India',
+    year: '2025',
+    detail: 'Built and shipped a real-time collaborative developer workspace in 36 hours.',
+  },
+  {
+    id: 'ach-3',
+    category: 'Certification',
+    title: 'Full-Stack Web & Cloud Architecture Specialization',
+    issuer: 'Meta / Coursera',
+    year: '2025',
+    detail: 'Covered distributed APIs, React performance optimization, and accessibility.',
+    url: 'https://coursera.org',
+  },
+  {
+    id: 'ach-4',
+    category: 'Workshop',
+    title: 'Creative Coding & GLSL Shaders Intensive',
+    issuer: 'Front-End Craft Summit',
+    year: '2024',
+    detail: 'Hands-on custom vertex displacement, instanced geometry, and post-processing.',
+  },
+];
+
+/**
+ * Optional Freelance Services:
+ * Leave empty (`[]`) if not offering freelance services — the Services band hides automatically.
+ */
+export const SERVICES: ServiceItem[] = [
+  {
+    id: 'srv-1',
+    index: '01',
+    title: 'Interactive Websites & Portfolios',
+    description: 'Custom-engineered marketing sites, product launches, and creative portfolios with refined motion.',
+    deliverables: ['Responsive React Build', 'Custom Animations & 3D', 'SEO & Performance'],
+  },
+  {
+    id: 'srv-2',
+    index: '02',
+    title: 'Full-Stack Web Applications',
+    description: 'End-to-end SaaS dashboards, authentication flows, database schemas, and REST APIs.',
+    deliverables: ['TypeScript Frontend', 'Backend & Database', 'Cloud Deployment'],
+  },
+  {
+    id: 'srv-3',
+    index: '03',
+    title: 'UI Design & Frontend Systems',
+    description: 'Translating Figma concepts or product ideas into accessible, scalable React component libraries.',
+    deliverables: ['Design Tokens', 'Component Library', 'Clean Handover'],
   },
 ];
 
