@@ -18,6 +18,7 @@ import {
 } from './data/portfolioStore';
 import { StudioView } from './components/StudioView';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { IntroSequence } from './components/IntroSequence';
 import {
   buildWhatsAppUrl,
   filterAchievements,
@@ -261,6 +262,8 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#040B09] text-[#F8FAFC] selection:bg-[#10B981] selection:text-[#040B09]">
+      <IntroSequence />
+
       <PortfolioHeader
         view={view}
         scrollProgress={scrollProgress}
