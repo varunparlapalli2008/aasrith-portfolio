@@ -1,11 +1,11 @@
 {
   "meta": {
-    "updatedAt": "2026-12-16T00:00:00.000Z",
-    "version": 1
+    "updatedAt": "2026-12-16T14:25:40.471Z",
+    "version": 2
   },
   "profile": {
     "brandMark": "AARAV",
-    "fullName": "Aarav Varma",
+    "fullName": "varun parlapalli",
     "monogram": "D",
     "role": "Creative Developer & Product Engineer",
     "location": "Hyderabad, India · Available Worldwide",
@@ -25,7 +25,11 @@
     "boldHeadlineLine2": "Brought to Life",
     "approachSummary": "Combining creative engineering, real-time WebGL, motion choreography, and clean product architecture to build web experiences that feel tactile, fluid, and unmistakably distinct.",
     "aboutShortIntro": "Every great digital product is remembered by how effortlessly it responds — pairing kinetic WebGL storytelling, crisp typography, and resilient engineering into one cohesive craft.",
-    "aboutHighlightWords": ["kinetic", "storytelling,", "cohesive"],
+    "aboutHighlightWords": [
+      "kinetic",
+      "storytelling,",
+      "cohesive"
+    ],
     "aboutDetailedBackground": [
       "I do not chase templates or build interfaces that blend into the feed. Every project starts with spatial composition, tactile motion curves, and engineered performance so visitors remember how the product felt.",
       "From interactive 3D launch stages and design systems to production React, TypeScript & Node.js applications, I bridge visual direction and systems engineering end to end."
@@ -49,16 +53,40 @@
     "skillsSummary": "Core technical domains, programming languages, production frameworks, and daily developer tooling.",
     "experienceHeading": "Craft built across jobs, internships & studio builds.",
     "stats": [
-      { "value": "24+", "label": "Shipped Digital Products" },
-      { "value": "60 fps", "label": "Motion & WebGL Target" },
-      { "value": "4+ yrs", "label": "Design & Full-Stack Craft" },
-      { "value": "12+", "label": "Global Collaborations" }
+      {
+        "value": "24+",
+        "label": "Shipped Digital Products"
+      },
+      {
+        "value": "60 fps",
+        "label": "Motion & WebGL Target"
+      },
+      {
+        "value": "4+ yrs",
+        "label": "Design & Full-Stack Craft"
+      },
+      {
+        "value": "12+",
+        "label": "Global Collaborations"
+      }
     ],
     "socials": [
-      { "label": "LinkedIn", "url": "https://linkedin.com" },
-      { "label": "GitHub", "url": "https://github.com" },
-      { "label": "LeetCode", "url": "https://leetcode.com" },
-      { "label": "X / Twitter", "url": "https://x.com" }
+      {
+        "label": "LinkedIn",
+        "url": "https://linkedin.com"
+      },
+      {
+        "label": "GitHub",
+        "url": "https://github.com"
+      },
+      {
+        "label": "LeetCode",
+        "url": "https://leetcode.com"
+      },
+      {
+        "label": "X / Twitter",
+        "url": "https://x.com"
+      }
     ],
     "education": [
       {
@@ -164,7 +192,14 @@
       "title": "Velora AI",
       "year": "2026",
       "category": "AI & Systems",
-      "tags": ["CONCEPT", "WEB", "DESIGN", "DEVELOPMENT", "3D", "ANIMATION"],
+      "tags": [
+        "CONCEPT",
+        "WEB",
+        "DESIGN",
+        "DEVELOPMENT",
+        "3D",
+        "ANIMATION"
+      ],
       "thumbnail": "/src/assets/images/project_velora_ai_1797326636988.jpg",
       "summary": "A tactile hardware launch microsite and interactive spatial product tour for an ambient desktop AI studio companion.",
       "story": [
@@ -178,11 +213,26 @@
         "3D Art Direction",
         "Motion Systems"
       ],
-      "techStack": ["React 19", "TypeScript", "Three.js", "Tailwind CSS", "Web Audio API"],
+      "techStack": [
+        "React 19",
+        "TypeScript",
+        "Three.js",
+        "Tailwind CSS",
+        "Web Audio API"
+      ],
       "links": [
-        { "label": "Featured Showcase", "url": "#velora-showcase" },
-        { "label": "Design System Notes", "url": "#velora-system" },
-        { "label": "GitHub Architecture", "url": "https://github.com" }
+        {
+          "label": "Featured Showcase",
+          "url": "#velora-showcase"
+        },
+        {
+          "label": "Design System Notes",
+          "url": "#velora-system"
+        },
+        {
+          "label": "GitHub Architecture",
+          "url": "https://github.com"
+        }
       ],
       "githubUrl": "https://github.com",
       "liveUrl": "https://example.com/velora-ai",
@@ -208,10 +258,22 @@
           "title": "Editorial Identity & Palette",
           "caption": "Restrained warm-neutral surfaces paired with sharp high-contrast grotesque headlines.",
           "palette": [
-            { "name": "Obsidian Shell", "hex": "#13100E" },
-            { "name": "Warm Clay", "hex": "#C66439" },
-            { "name": "Studio Birch", "hex": "#E8DFD3" },
-            { "name": "Forest Desk", "hex": "#1F3A32" }
+            {
+              "name": "Obsidian Shell",
+              "hex": "#13100E"
+            },
+            {
+              "name": "Warm Clay",
+              "hex": "#C66439"
+            },
+            {
+              "name": "Studio Birch",
+              "hex": "#E8DFD3"
+            },
+            {
+              "name": "Forest Desk",
+              "hex": "#1F3A32"
+            }
           ]
         },
         {
@@ -231,9 +293,18 @@
           "title": "Launch Impact",
           "caption": "Measured across the first 30 days of public product preview.",
           "metrics": [
-            { "value": "3.4 min", "label": "Average Session Dwell Time" },
-            { "value": "98 / 100", "label": "Lighthouse Performance Score" },
-            { "value": "+64%", "label": "Pre-Order Waitlist Conversion" }
+            {
+              "value": "3.4 min",
+              "label": "Average Session Dwell Time"
+            },
+            {
+              "value": "98 / 100",
+              "label": "Lighthouse Performance Score"
+            },
+            {
+              "value": "+64%",
+              "label": "Pre-Order Waitlist Conversion"
+            }
           ]
         }
       ]
@@ -243,7 +314,14 @@
       "title": "Kinetix Motion",
       "year": "2026",
       "category": "Web & 3D",
-      "tags": ["CONCEPT", "WEB", "DESIGN", "DEVELOPMENT", "3D", "ANIMATION"],
+      "tags": [
+        "CONCEPT",
+        "WEB",
+        "DESIGN",
+        "DEVELOPMENT",
+        "3D",
+        "ANIMATION"
+      ],
       "thumbnail": "/src/assets/images/project_kinetix_motion_1797326634101.jpg",
       "summary": "Atmospheric digital flagship for an autonomous robotics and flight-propulsion engineering studio.",
       "story": [
@@ -257,10 +335,22 @@
         "3D Visualization",
         "Scroll Choreography"
       ],
-      "techStack": ["React", "TypeScript", "GLSL Shaders", "Motion", "Tailwind CSS"],
+      "techStack": [
+        "React",
+        "TypeScript",
+        "GLSL Shaders",
+        "Motion",
+        "Tailwind CSS"
+      ],
       "links": [
-        { "label": "Interactive Prototype", "url": "#kinetix-proto" },
-        { "label": "Motion Spec", "url": "#kinetix-motion" }
+        {
+          "label": "Interactive Prototype",
+          "url": "#kinetix-proto"
+        },
+        {
+          "label": "Motion Spec",
+          "url": "#kinetix-motion"
+        }
       ],
       "githubUrl": "https://github.com",
       "liveUrl": "https://example.com/kinetix-motion",
@@ -286,10 +376,22 @@
           "title": "Aerospace Color System",
           "caption": "Deep carbon steel anchored by sunset peach highlights and high-altitude cerulean.",
           "palette": [
-            { "name": "Carbon Hull", "hex": "#101217" },
-            { "name": "Cerulean Sky", "hex": "#6EA8FF" },
-            { "name": "Horizon Peach", "hex": "#F3A978" },
-            { "name": "Cloud White", "hex": "#F4F6FB" }
+            {
+              "name": "Carbon Hull",
+              "hex": "#101217"
+            },
+            {
+              "name": "Cerulean Sky",
+              "hex": "#6EA8FF"
+            },
+            {
+              "name": "Horizon Peach",
+              "hex": "#F3A978"
+            },
+            {
+              "name": "Cloud White",
+              "hex": "#F4F6FB"
+            }
           ]
         },
         {
@@ -309,9 +411,18 @@
           "title": "Engineering Outcomes",
           "caption": "Post-launch engagement from enterprise robotics partners.",
           "metrics": [
-            { "value": "42%", "label": "Faster Partner Inquiry Flow" },
-            { "value": "0.7 s", "label": "First Contentful Paint" },
-            { "value": "18K+", "label": "Launch Week Visitors" }
+            {
+              "value": "42%",
+              "label": "Faster Partner Inquiry Flow"
+            },
+            {
+              "value": "0.7 s",
+              "label": "First Contentful Paint"
+            },
+            {
+              "value": "18K+",
+              "label": "Launch Week Visitors"
+            }
           ]
         }
       ]
@@ -321,7 +432,12 @@
       "title": "Nova Workspace",
       "year": "2025",
       "category": "Product Design",
-      "tags": ["WEB", "DESIGN", "DEVELOPMENT", "3D"],
+      "tags": [
+        "WEB",
+        "DESIGN",
+        "DEVELOPMENT",
+        "3D"
+      ],
       "thumbnail": "/src/assets/images/project_nova_os_1797326635930.jpg",
       "summary": "Product showcase and interactive developer onboarding site for an AI-assisted code review workspace.",
       "story": [
@@ -334,10 +450,22 @@
         "React Architecture",
         "Interactive Demos"
       ],
-      "techStack": ["React", "TypeScript", "Tailwind CSS", "Vite", "Canvas 2D"],
+      "techStack": [
+        "React",
+        "TypeScript",
+        "Tailwind CSS",
+        "Vite",
+        "Canvas 2D"
+      ],
       "links": [
-        { "label": "Live Product Site", "url": "#nova-live" },
-        { "label": "Component Docs", "url": "#nova-docs" }
+        {
+          "label": "Live Product Site",
+          "url": "#nova-live"
+        },
+        {
+          "label": "Component Docs",
+          "url": "#nova-docs"
+        }
       ],
       "githubUrl": "https://github.com",
       "liveUrl": "https://example.com/nova-workspace",
@@ -363,10 +491,22 @@
           "title": "Interface Visual Tokens",
           "caption": "Engineered contrast ratios calibrated for extended dark-surface readability.",
           "palette": [
-            { "name": "Basalt Void", "hex": "#0C0F18" },
-            { "name": "Slate Surface", "hex": "#151A28" },
-            { "name": "Electric Cobalt", "hex": "#5B82FF" },
-            { "name": "Ice Tint", "hex": "#DBE4FF" }
+            {
+              "name": "Basalt Void",
+              "hex": "#0C0F18"
+            },
+            {
+              "name": "Slate Surface",
+              "hex": "#151A28"
+            },
+            {
+              "name": "Electric Cobalt",
+              "hex": "#5B82FF"
+            },
+            {
+              "name": "Ice Tint",
+              "hex": "#DBE4FF"
+            }
           ]
         },
         {
@@ -375,9 +515,18 @@
           "title": "Adoption Metrics",
           "caption": "Measured across engineering teams during beta launch.",
           "metrics": [
-            { "value": "12x", "label": "Faster PR Triage Walkthrough" },
-            { "value": "89%", "label": "Interactive Tour Completion" },
-            { "value": "4.9 / 5", "label": "Developer Craft Rating" }
+            {
+              "value": "12x",
+              "label": "Faster PR Triage Walkthrough"
+            },
+            {
+              "value": "89%",
+              "label": "Interactive Tour Completion"
+            },
+            {
+              "value": "4.9 / 5",
+              "label": "Developer Craft Rating"
+            }
           ]
         }
       ]
@@ -387,7 +536,13 @@
       "title": "Verdant Archive",
       "year": "2025",
       "category": "Creative Code",
-      "tags": ["WEB", "DESIGN", "DEVELOPMENT", "3D", "ANIMATION"],
+      "tags": [
+        "WEB",
+        "DESIGN",
+        "DEVELOPMENT",
+        "3D",
+        "ANIMATION"
+      ],
       "thumbnail": "/src/assets/images/project_verdant_archive_1797326636884.jpg",
       "summary": "An interactive botanical field guide and spatial soundscape companion built for a living-forest exhibition.",
       "story": [
@@ -400,10 +555,22 @@
         "Frontend Engineering",
         "Soundscape Interaction"
       ],
-      "techStack": ["Three.js", "React", "TypeScript", "Web Audio", "SVG"],
+      "techStack": [
+        "Three.js",
+        "React",
+        "TypeScript",
+        "Web Audio",
+        "SVG"
+      ],
       "links": [
-        { "label": "Field Guide Preview", "url": "#verdant-guide" },
-        { "label": "Technical Breakdown", "url": "#verdant-tech" }
+        {
+          "label": "Field Guide Preview",
+          "url": "#verdant-guide"
+        },
+        {
+          "label": "Technical Breakdown",
+          "url": "#verdant-tech"
+        }
       ],
       "githubUrl": "https://github.com",
       "liveUrl": "https://example.com/verdant-archive",
@@ -440,9 +607,18 @@
           "title": "Exhibition Reach",
           "caption": "Digital companion metrics across the 6-month gallery run.",
           "metrics": [
-            { "value": "3.2 MB", "label": "Total 3D Scene Footprint" },
-            { "value": "64K", "label": "Remote Archive Visitors" },
-            { "value": "5.1 min", "label": "Median Exploration Time" }
+            {
+              "value": "3.2 MB",
+              "label": "Total 3D Scene Footprint"
+            },
+            {
+              "value": "64K",
+              "label": "Remote Archive Visitors"
+            },
+            {
+              "value": "5.1 min",
+              "label": "Median Exploration Time"
+            }
           ]
         }
       ]
@@ -452,7 +628,14 @@
       "title": "Solstice Exchange",
       "year": "2025",
       "category": "Web & 3D",
-      "tags": ["CONCEPT", "WEB", "DESIGN", "DEVELOPMENT", "3D", "ANIMATION"],
+      "tags": [
+        "CONCEPT",
+        "WEB",
+        "DESIGN",
+        "DEVELOPMENT",
+        "3D",
+        "ANIMATION"
+      ],
       "thumbnail": "/src/assets/images/project_solstice_swap_1797326635937.jpg",
       "summary": "A serene, painterly WebGL storytelling journey reimagining financial liquidity through alpine landscapes.",
       "story": [
@@ -466,10 +649,22 @@
         "Interactive 3D",
         "Frontend Build"
       ],
-      "techStack": ["React", "Three.js", "Motion", "Tailwind CSS", "TypeScript"],
+      "techStack": [
+        "React",
+        "Three.js",
+        "Motion",
+        "Tailwind CSS",
+        "TypeScript"
+      ],
       "links": [
-        { "label": "Brand Guidelines", "url": "#solstice-brand" },
-        { "label": "Live Experience", "url": "#solstice-live" }
+        {
+          "label": "Brand Guidelines",
+          "url": "#solstice-brand"
+        },
+        {
+          "label": "Live Experience",
+          "url": "#solstice-live"
+        }
       ],
       "githubUrl": "https://github.com",
       "liveUrl": "https://example.com/solstice-exchange",
@@ -495,10 +690,22 @@
           "title": "Solstice Brand System",
           "caption": "Daylight-first pastel lavender canvas balanced by vivid pine and electric lime accents.",
           "palette": [
-            { "name": "Alpine Pine", "hex": "#1B5E3C" },
-            { "name": "Periwinkle Mist", "hex": "#E8E9FA" },
-            { "name": "Meadow Lime", "hex": "#C6F46E" },
-            { "name": "Cobalt Ink", "hex": "#1E32FF" }
+            {
+              "name": "Alpine Pine",
+              "hex": "#1B5E3C"
+            },
+            {
+              "name": "Periwinkle Mist",
+              "hex": "#E8E9FA"
+            },
+            {
+              "name": "Meadow Lime",
+              "hex": "#C6F46E"
+            },
+            {
+              "name": "Cobalt Ink",
+              "hex": "#1E32FF"
+            }
           ]
         },
         {
@@ -507,9 +714,18 @@
           "title": "Brand Reception",
           "caption": "Community & user testing feedback following rebrand launch.",
           "metrics": [
-            { "value": "+112%", "label": "Organic Referral Traffic" },
-            { "value": "4.8 / 5", "label": "Clarity Score in UX Testing" },
-            { "value": "60 fps", "label": "Consistent Scroll Frame Pacing" }
+            {
+              "value": "+112%",
+              "label": "Organic Referral Traffic"
+            },
+            {
+              "value": "4.8 / 5",
+              "label": "Clarity Score in UX Testing"
+            },
+            {
+              "value": "60 fps",
+              "label": "Consistent Scroll Frame Pacing"
+            }
           ]
         }
       ]
@@ -519,7 +735,12 @@
       "title": "Prism: Dream Machine",
       "year": "2026",
       "category": "Creative Code",
-      "tags": ["CONCEPT", "3D ILLUSTRATION", "MOGRAPH", "INTERACTIVE"],
+      "tags": [
+        "CONCEPT",
+        "3D ILLUSTRATION",
+        "MOGRAPH",
+        "INTERACTIVE"
+      ],
       "thumbnail": "/src/assets/images/project_prism_kinetic_1797326639126.jpg",
       "summary": "An audiovisual motion showcase and interactive particle sculpture celebrating kinetic automotive craft.",
       "story": [
@@ -532,10 +753,22 @@
         "Motion Design",
         "Interactive Web Build"
       ],
-      "techStack": ["Three.js", "WebGL", "React", "TypeScript", "Canvas Physics"],
+      "techStack": [
+        "Three.js",
+        "WebGL",
+        "React",
+        "TypeScript",
+        "Canvas Physics"
+      ],
       "links": [
-        { "label": "Director Reel", "url": "#prism-reel" },
-        { "label": "Making-Of Notes", "url": "#prism-notes" }
+        {
+          "label": "Director Reel",
+          "url": "#prism-reel"
+        },
+        {
+          "label": "Making-Of Notes",
+          "url": "#prism-notes"
+        }
       ],
       "githubUrl": "https://github.com",
       "liveUrl": "https://example.com/prism-kinetic",
@@ -561,10 +794,22 @@
           "title": "Editorial Blush Monograph",
           "caption": "Warm blush rose surfaces allow refractive prism highlights to command the frame.",
           "palette": [
-            { "name": "Cyclorama Rose", "hex": "#F4E3E6" },
-            { "name": "Cinnabar Petal", "hex": "#D13B66" },
-            { "name": "Refracted Cyan", "hex": "#58C4E8" },
-            { "name": "Espresso Ink", "hex": "#1D1215" }
+            {
+              "name": "Cyclorama Rose",
+              "hex": "#F4E3E6"
+            },
+            {
+              "name": "Cinnabar Petal",
+              "hex": "#D13B66"
+            },
+            {
+              "name": "Refracted Cyan",
+              "hex": "#58C4E8"
+            },
+            {
+              "name": "Espresso Ink",
+              "hex": "#1D1215"
+            }
           ]
         },
         {
@@ -573,9 +818,18 @@
           "title": "Showcase Highlights",
           "caption": "Exhibition & digital feature milestones.",
           "metrics": [
-            { "value": "12K+", "label": "Simulated Particle Shards" },
-            { "value": "250K", "label": "Reel Views Across Socials" },
-            { "value": "4K 60p", "label": "Master Exhibition Delivery" }
+            {
+              "value": "12K+",
+              "label": "Simulated Particle Shards"
+            },
+            {
+              "value": "250K",
+              "label": "Reel Views Across Socials"
+            },
+            {
+              "value": "4K 60p",
+              "label": "Master Exhibition Delivery"
+            }
           ]
         }
       ]
@@ -585,7 +839,13 @@
       "title": "Kinetic Monogram Lab",
       "year": "2026",
       "category": "Creative Code",
-      "tags": ["WEB", "DESIGN", "DEVELOPMENT", "3D", "PARTICLES"],
+      "tags": [
+        "WEB",
+        "DESIGN",
+        "DEVELOPMENT",
+        "3D",
+        "PARTICLES"
+      ],
       "proceduralArt": "monogram",
       "summary": "Interactive 3D pebble-shell particle monogram with cursor-driven dispersion and glowing cyan energy core.",
       "story": [
@@ -598,10 +858,21 @@
         "Interactive Typography",
         "Shader & Lighting Design"
       ],
-      "techStack": ["Canvas 2D", "Curl Noise Math", "TypeScript", "React"],
+      "techStack": [
+        "Canvas 2D",
+        "Curl Noise Math",
+        "TypeScript",
+        "React"
+      ],
       "links": [
-        { "label": "Try Interactive Lab Below", "url": "#interactive-lab" },
-        { "label": "Physics Source Notes", "url": "https://github.com" }
+        {
+          "label": "Try Interactive Lab Below",
+          "url": "#interactive-lab"
+        },
+        {
+          "label": "Physics Source Notes",
+          "url": "https://github.com"
+        }
       ],
       "githubUrl": "https://github.com",
       "liveUrl": "#interactive-lab",
@@ -631,10 +902,22 @@
           "title": "Twilight Nebula Palette",
           "caption": "Matte sculptural amethyst contrasted against electric glacial cyan illumination.",
           "palette": [
-            { "name": "Night Terrain", "hex": "#110F1D" },
-            { "name": "Matte Pebble", "hex": "#634D9E" },
-            { "name": "Glacial Core", "hex": "#62F8FF" },
-            { "name": "Horizon Dusk", "hex": "#382B54" }
+            {
+              "name": "Night Terrain",
+              "hex": "#110F1D"
+            },
+            {
+              "name": "Matte Pebble",
+              "hex": "#634D9E"
+            },
+            {
+              "name": "Glacial Core",
+              "hex": "#62F8FF"
+            },
+            {
+              "name": "Horizon Dusk",
+              "hex": "#382B54"
+            }
           ]
         }
       ]
@@ -644,7 +927,12 @@
       "title": "Orbital Field Engine",
       "year": "2025",
       "category": "AI & Systems",
-      "tags": ["API DESIGN", "CREATIVE CODE", "CANVAS", "INTERACTIVE"],
+      "tags": [
+        "API DESIGN",
+        "CREATIVE CODE",
+        "CANVAS",
+        "INTERACTIVE"
+      ],
       "proceduralArt": "globe",
       "summary": "Dual-state interactive particle morphogenesis engine transitioning smoothly between semantic formations.",
       "story": [
@@ -656,10 +944,21 @@
         "Algorithmic Geometry",
         "Frontend Architecture"
       ],
-      "techStack": ["TypeScript", "HTML5 Canvas", "Spring Kinematics", "React"],
+      "techStack": [
+        "TypeScript",
+        "HTML5 Canvas",
+        "Spring Kinematics",
+        "React"
+      ],
       "links": [
-        { "label": "Live Demo on Home", "url": "#collaboration-pathways" },
-        { "label": "Algorithm Specs", "url": "https://github.com" }
+        {
+          "label": "Live Demo on Home",
+          "url": "#collaboration-pathways"
+        },
+        {
+          "label": "Algorithm Specs",
+          "url": "https://github.com"
+        }
       ],
       "githubUrl": "https://github.com",
       "liveUrl": "#collaboration-pathways",
@@ -689,9 +988,18 @@
           "title": "Runtime Efficiency",
           "caption": "Benchmarked on standard laptop and mobile hardware.",
           "metrics": [
-            { "value": "680", "label": "Simulated Spring Particles" },
-            { "value": "< 1.2 ms", "label": "Frame Physics Budget" },
-            { "value": "0 KB", "label": "External Runtime Dependencies" }
+            {
+              "value": "680",
+              "label": "Simulated Spring Particles"
+            },
+            {
+              "value": "< 1.2 ms",
+              "label": "Frame Physics Budget"
+            },
+            {
+              "value": "0 KB",
+              "label": "External Runtime Dependencies"
+            }
           ]
         }
       ]
