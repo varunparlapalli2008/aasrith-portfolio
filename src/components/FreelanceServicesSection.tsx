@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import type { ServiceItem } from '../data/portfolioData';
+import { usePortfolio } from '../data/portfolioStore';
 import { ScrollDepthReveal } from './ScrollDepthReveal';
 
 interface FreelanceServicesSectionProps {
@@ -12,6 +13,7 @@ interface KineticServiceCardProps {
   service: ServiceItem;
   index: number;
   prefersReduced: boolean;
+  cardCtaLabel: string;
   onSelectService: (serviceTitle: string) => void;
 }
 
@@ -19,6 +21,7 @@ function KineticServiceCard({
   service,
   index,
   prefersReduced,
+  cardCtaLabel,
   onSelectService,
 }: KineticServiceCardProps) {
   const cardRef = useRef<HTMLElement>(null);
@@ -200,7 +203,7 @@ function KineticServiceCard({
             data-testid={`service-inquire-${service.id}`}
             className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.15em] text-[#8EA8A0] hover:text-[#34D399] group-hover:text-[#10B981] transition-colors duration-200 cursor-pointer focus:outline-none focus-visible:text-[#34D399]"
           >
-            <span>Discuss scope</span>
+            <span>{cardCtaLabel}</span>
             <ArrowUpRight
               className="w-3.5 h-3.5 transition-transform duration-300 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
               aria-hidden="true"
@@ -216,6 +219,8 @@ export function FreelanceServicesSection({
   services,
   onRequestProposal,
 }: FreelanceServicesSectionProps) {
+  const { content } = usePortfolio();
+  const copy = content.sections.services;
   const sectionRef = useRef<HTMLElement>(null);
   const [prefersReduced, setPrefersReduced] = useState(false);
 
@@ -246,10 +251,10 @@ export function FreelanceServicesSection({
         <div className="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
           <div>
             <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#10B981]">
-              Freelance Services
+              {copy.eyebrow}
             </p>
             <h2 className="mt-3 font-editorial text-3xl sm:text-4xl lg:text-[2.85rem] font-normal tracking-[-0.025em] leading-[1.08] text-[#F8FAFC]">
-              How we can build together.
+              {copy.heading}
             </h2>
           </div>
           <button
@@ -257,7 +262,7 @@ export function FreelanceServicesSection({
             onClick={() => onRequestProposal()}
             className="btn-kinetic px-6 py-3 bg-[#10B981] text-[#040B09] font-semibold cursor-pointer self-start md:self-auto"
           >
-            <span>Request Proposal</span>
+            <span>{copy.requestProposalCta}</span>
             <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
@@ -270,6 +275,7 @@ export function FreelanceServicesSection({
             service={srv}
             index={idx}
             prefersReduced={prefersReduced}
+            cardCtaLabel={copy.cardCta}
             onSelectService={(title) => onRequestProposal(title)}
           />
         ))}

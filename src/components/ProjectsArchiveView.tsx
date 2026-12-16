@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
-import { PROJECTS, type ProjectCategory } from '../data/portfolioData';
+import type { ProjectCategory } from '../data/portfolioData';
+import { usePortfolio } from '../data/portfolioStore';
 import { filterProjects } from '../utils/portfolioLogic';
 import { ProjectCard } from './ProjectCard';
 import { FooterPhysicsPile } from './FooterPhysicsPile';
@@ -23,8 +24,11 @@ export function ProjectsArchiveView({
   onSelectProject,
   onBackHome,
 }: ProjectsArchiveViewProps) {
+  const { content } = usePortfolio();
+  const projects = content.projects;
+  const archiveCopy = content.sections.archive;
   const [selectedCategory, setSelectedCategory] = useState<ProjectCategory>('All');
-  const visibleProjects = filterProjects(PROJECTS, selectedCategory);
+  const visibleProjects = filterProjects(projects, selectedCategory);
 
   return (
     <div
@@ -40,13 +44,13 @@ export function ProjectsArchiveView({
               className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-[#94ABA4] hover:text-[#10B981] transition-colors mb-5 cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
-              Back to Overview
+              {archiveCopy.backLabel}
             </button>
             <h1 className="font-editorial text-5xl sm:text-6xl lg:text-7xl font-normal tracking-[-0.03em] leading-[1.02]">
-              Complete Archive
+              {archiveCopy.heading}
             </h1>
             <p className="mt-4 text-sm sm:text-base text-[#94ABA4] max-w-[52ch] leading-relaxed">
-              Every shipped product site, WebGL exploration, and creative-coding experiment — filter by discipline or open any interactive monograph.
+              {archiveCopy.description}
             </p>
           </div>
 
@@ -75,7 +79,7 @@ export function ProjectsArchiveView({
 
         <div className="mt-6 mb-10 flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.16em] text-[#84A198]">
           <span>
-            Showing {visibleProjects.length} of {PROJECTS.length} Works
+            Showing {visibleProjects.length} of {projects.length} Works
           </span>
           <span>Filter · {selectedCategory}</span>
         </div>
@@ -109,7 +113,7 @@ export function ProjectsArchiveView({
             onClick={onBackHome}
             className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-[#94ABA4] hover:text-[#10B981] transition-colors cursor-pointer"
           >
-            Return Home ↑
+            {archiveCopy.returnHomeLabel}
           </button>
         </div>
         <div className="h-[340px]">

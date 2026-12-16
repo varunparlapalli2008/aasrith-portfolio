@@ -13,13 +13,7 @@ import {
   VolumeX,
   X,
 } from 'lucide-react';
-import {
-  CERTIFICATIONS_AND_ACHIEVEMENTS,
-  EXPERIENCE_TIMELINE,
-  PORTFOLIO_PROFILE,
-  SERVICES,
-  SKILL_GROUPS,
-} from '../data/portfolioData';
+import { usePortfolio } from '../data/portfolioStore';
 import {
   buildWhatsAppUrl,
   validateContactForm,
@@ -65,7 +59,10 @@ export function PortfolioHeader({
     ? 'border-[#064E3B]/18 text-[#061310] hover:border-[#059669]'
     : 'border-[#10B981]/20 text-[#9EB5AE] hover:text-[#F8FAFC] hover:border-[#10B981]/55';
 
-  const hasServices = SERVICES.length > 0;
+  const { content } = usePortfolio();
+  const profile = content.profile;
+  const nav = content.sections.nav;
+  const hasServices = content.services.length > 0;
 
   return (
     <header className="fixed top-0 left-0 right-0 z-40 pointer-events-none">
@@ -83,7 +80,7 @@ export function PortfolioHeader({
           onClick={onNavigateHome}
           className={`pointer-events-auto h-11 px-4 sm:px-5 rounded-full border backdrop-blur-md font-display text-base sm:text-lg font-semibold tracking-[-0.03em] flex items-center gap-0.5 cursor-pointer shrink-0 transition-colors duration-300 ${capsuleSurface}`}
         >
-          <span>{PORTFOLIO_PROFILE.brandMark}</span>
+          <span>{profile.brandMark}</span>
           <span className="text-[#10B981]">.</span>
         </button>
 
@@ -99,14 +96,14 @@ export function PortfolioHeader({
                 className={`inline-flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.18em] whitespace-nowrap shrink-0 transition-colors cursor-pointer ${navLinkClass}`}
               >
                 <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Back to Work</span>
+                <span>{nav.backToWork}</span>
               </button>
               <button
                 type="button"
                 onClick={onNavigateArchive}
                 className={`font-mono text-[11px] font-medium uppercase tracking-[0.18em] whitespace-nowrap shrink-0 transition-colors cursor-pointer ${navLinkClass}`}
               >
-                Archive
+                {nav.archive}
               </button>
               <button
                 type="button"
@@ -118,7 +115,7 @@ export function PortfolioHeader({
                     : 'text-[#D7E6E1] hover:text-[#10B981]'
                 }`}
               >
-                <span>Contact</span>
+                <span>{nav.contact}</span>
                 <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
             </nav>
@@ -132,21 +129,21 @@ export function PortfolioHeader({
                 onClick={() => onNavigateSection('about-me')}
                 className={`font-mono text-[11px] font-medium uppercase tracking-[0.18em] whitespace-nowrap shrink-0 transition-colors cursor-pointer ${navLinkClass}`}
               >
-                About
+                {nav.about}
               </button>
               <button
                 type="button"
                 onClick={() => onNavigateSection('selected-work')}
                 className={`font-mono text-[11px] font-medium uppercase tracking-[0.18em] whitespace-nowrap shrink-0 transition-colors cursor-pointer ${navLinkClass}`}
               >
-                Work
+                {nav.work}
               </button>
               <button
                 type="button"
                 onClick={() => onNavigateSection('capabilities-lab')}
                 className={`font-mono text-[11px] font-medium uppercase tracking-[0.18em] whitespace-nowrap shrink-0 transition-colors cursor-pointer ${navLinkClass}`}
               >
-                Skills
+                {nav.skills}
               </button>
               {hasServices && (
                 <button
@@ -154,7 +151,7 @@ export function PortfolioHeader({
                   onClick={() => onNavigateSection('freelance-services')}
                   className={`font-mono text-[11px] font-medium uppercase tracking-[0.18em] whitespace-nowrap shrink-0 transition-colors cursor-pointer ${navLinkClass}`}
                 >
-                  Services
+                  {nav.services}
                 </button>
               )}
               <button
@@ -162,7 +159,7 @@ export function PortfolioHeader({
                 onClick={() => onNavigateSection('experience-journal')}
                 className={`font-mono text-[11px] font-medium uppercase tracking-[0.18em] whitespace-nowrap shrink-0 transition-colors cursor-pointer ${navLinkClass}`}
               >
-                Experience
+                {nav.experience}
               </button>
               <button
                 type="button"
@@ -171,7 +168,7 @@ export function PortfolioHeader({
                   view === 'archive' ? 'text-[#10B981]' : navLinkClass
                 }`}
               >
-                Archive
+                {nav.archive}
               </button>
               <button
                 type="button"
@@ -183,7 +180,7 @@ export function PortfolioHeader({
                     : 'text-[#E2ECE8] hover:text-[#10B981]'
                 }`}
               >
-                <span>Contact</span>
+                <span>{nav.contact}</span>
                 <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
             </nav>
@@ -207,7 +204,7 @@ export function PortfolioHeader({
             onClick={onOpenContact}
             className={`lg:hidden inline-flex items-center gap-1 h-11 px-4 rounded-full border backdrop-blur-md font-mono text-[10.5px] font-medium uppercase tracking-[0.16em] whitespace-nowrap transition-colors cursor-pointer ${capsuleSurface}`}
           >
-            <span>Contact</span>
+            <span>{nav.contact}</span>
             <ArrowUpRight className="w-3.5 h-3.5 text-[#10B981]" aria-hidden="true" />
           </button>
 
@@ -219,7 +216,7 @@ export function PortfolioHeader({
             className={`inline-flex items-center gap-2 h-11 px-4 rounded-full border backdrop-blur-md font-mono text-[11px] font-medium uppercase tracking-[0.16em] transition-colors cursor-pointer whitespace-nowrap ${capsuleSurface}`}
           >
             <Menu className="w-3.5 h-3.5 text-[#10B981]" aria-hidden="true" />
-            <span>Menu</span>
+            <span>{nav.menu}</span>
           </button>
         </div>
       </div>
@@ -246,6 +243,10 @@ export function MenuOverlay({
   onOpenResume,
   onOpenContact,
 }: MenuOverlayProps) {
+  const { content } = usePortfolio();
+  const profile = content.profile;
+  const sections = content.sections;
+
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -259,12 +260,12 @@ export function MenuOverlay({
 
   const links = [
     { label: 'Overview', action: () => { onClose(); onNavigateHome(); } },
-    { label: 'About Me', action: () => { onClose(); onNavigateSection('about-me'); } },
-    { label: 'Selected Work', action: () => { onClose(); onNavigateSection('selected-work'); } },
-    { label: 'Skills & Stack', action: () => { onClose(); onNavigateSection('capabilities-lab'); } },
-    { label: 'Experience & Education', action: () => { onClose(); onNavigateSection('experience-journal'); } },
-    { label: 'Complete Archive', action: () => { onClose(); onNavigateArchive(); } },
-    { label: 'Resume / PDF', action: () => { onClose(); onOpenResume(); } },
+    { label: sections.about.eyebrow, action: () => { onClose(); onNavigateSection('about-me'); } },
+    { label: sections.selectedWorks.heading, action: () => { onClose(); onNavigateSection('selected-work'); } },
+    { label: sections.skills.eyebrow, action: () => { onClose(); onNavigateSection('capabilities-lab'); } },
+    { label: sections.experience.eyebrow, action: () => { onClose(); onNavigateSection('experience-journal'); } },
+    { label: sections.archive.heading, action: () => { onClose(); onNavigateArchive(); } },
+    { label: sections.hero.resumeFallbackLabel, action: () => { onClose(); onOpenResume(); } },
   ];
 
   return (
@@ -276,7 +277,7 @@ export function MenuOverlay({
     >
       <div className="max-w-[1360px] w-full mx-auto flex items-center justify-between">
         <span className="font-display text-xl font-semibold tracking-[-0.03em]">
-          {PORTFOLIO_PROFILE.brandMark}
+          {profile.brandMark}
           <span className="text-[#10B981]">.</span>
         </span>
         <button
@@ -294,7 +295,7 @@ export function MenuOverlay({
         <nav className="lg:col-span-7 flex flex-col gap-3">
           {links.map((item, idx) => (
             <button
-              key={item.label}
+              key={`${item.label}-${idx}`}
               type="button"
               onClick={item.action}
               className="group flex items-baseline gap-5 py-2 text-left cursor-pointer"
@@ -313,9 +314,9 @@ export function MenuOverlay({
               Direct Inquiry
             </p>
             <p className="mt-2 font-display text-2xl text-[#F8FAFC]">
-              {PORTFOLIO_PROFILE.email}
+              {profile.email}
             </p>
-            <p className="mt-1 text-sm text-[#94ABA4]">{PORTFOLIO_PROFILE.location}</p>
+            <p className="mt-1 text-sm text-[#94ABA4]">{profile.location}</p>
             <div className="mt-6 flex flex-wrap items-center gap-3">
               <button
                 type="button"
@@ -325,14 +326,14 @@ export function MenuOverlay({
                 }}
                 className="btn-kinetic px-6 py-3 bg-[#F8FAFC] text-[#040B09] cursor-pointer"
               >
-                <span>Start a Project</span>
+                <span>{sections.footer.primaryCta}</span>
                 <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
               </button>
-              {PORTFOLIO_PROFILE.whatsappNumber && (
+              {profile.whatsappNumber && (
                 <a
                   href={buildWhatsAppUrl(
-                    PORTFOLIO_PROFILE.whatsappNumber,
-                    PORTFOLIO_PROFILE.whatsappMessage
+                    profile.whatsappNumber,
+                    profile.whatsappMessage
                   )}
                   target="_blank"
                   rel="noreferrer"
@@ -346,9 +347,9 @@ export function MenuOverlay({
           </div>
 
           <div className="flex flex-wrap gap-5 pt-4 border-t border-[#10B981]/18">
-            {PORTFOLIO_PROFILE.socials.map((s) => (
+            {profile.socials.map((s) => (
               <a
-                key={s.label}
+                key={`${s.label}-${s.url}`}
                 href={s.url}
                 target="_blank"
                 rel="noreferrer"
@@ -362,7 +363,7 @@ export function MenuOverlay({
       </div>
 
       <div className="max-w-[1360px] w-full mx-auto font-mono text-[11px] uppercase tracking-[0.16em] text-[#5E7870]">
-        {PORTFOLIO_PROFILE.fullName} · {PORTFOLIO_PROFILE.role}
+        {profile.fullName} · {profile.role}
       </div>
     </div>
   );
@@ -374,27 +375,18 @@ interface ContactDrawerProps {
   initialProjectType?: string;
 }
 
-const ENGAGEMENT_SCOPES = [
-  'WebGL & Interactive Launch',
-  'Interactive Websites & Portfolios',
-  'Full-Stack Web Applications',
-  'UI Design & Frontend Systems',
-  'Full-Time / Advisory Role',
-] as const;
-
-const BUDGET_RANGES = [
-  'Under $5k',
-  '$5k — $10k',
-  '$10k — $25k',
-  'Full-Time / Retainer',
-] as const;
-
 export function ContactDrawer({ open, onClose, initialProjectType }: ContactDrawerProps) {
+  const { content } = usePortfolio();
+  const profile = content.profile;
+  const contactCopy = content.sections.contact;
+  const scopes = contactCopy.scopes.length > 0 ? contactCopy.scopes : ['General Inquiry'];
+  const budgets = contactCopy.budgets.length > 0 ? contactCopy.budgets : ['Flexible'];
+
   const [form, setForm] = useState<ContactFormValues>({
     name: '',
     email: '',
-    projectType: initialProjectType || ENGAGEMENT_SCOPES[0],
-    budget: BUDGET_RANGES[2],
+    projectType: initialProjectType || scopes[0],
+    budget: budgets[Math.min(2, budgets.length - 1)] ?? budgets[0],
     message: '',
   });
   const [errors, setErrors] = useState<Partial<Record<keyof ContactFormValues, string>>>({});
@@ -403,10 +395,15 @@ export function ContactDrawer({ open, onClose, initialProjectType }: ContactDraw
   const [emailCopied, setEmailCopied] = useState(false);
 
   useEffect(() => {
-    if (open && initialProjectType) {
-      setForm((prev) => ({ ...prev, projectType: initialProjectType }));
-    }
-  }, [open, initialProjectType]);
+    if (!open) return;
+    setForm((prev) => ({
+      ...prev,
+      projectType: initialProjectType || (scopes.includes(prev.projectType) ? prev.projectType : scopes[0]),
+      budget: budgets.includes(prev.budget)
+        ? prev.budget
+        : (budgets[Math.min(2, budgets.length - 1)] ?? budgets[0]),
+    }));
+  }, [open, initialProjectType, scopes, budgets]);
 
   useEffect(() => {
     if (!open) {
@@ -438,13 +435,13 @@ export function ContactDrawer({ open, onClose, initialProjectType }: ContactDraw
   };
 
   const handleCopyEmail = () => {
-    navigator.clipboard?.writeText(PORTFOLIO_PROFILE.email).catch(() => {});
+    navigator.clipboard?.writeText(profile.email).catch(() => {});
     setEmailCopied(true);
     window.setTimeout(() => setEmailCopied(false), 2000);
   };
 
-  const whatsappUrl = PORTFOLIO_PROFILE.whatsappNumber
-    ? buildWhatsAppUrl(PORTFOLIO_PROFILE.whatsappNumber, PORTFOLIO_PROFILE.whatsappMessage)
+  const whatsappUrl = profile.whatsappNumber
+    ? buildWhatsAppUrl(profile.whatsappNumber, profile.whatsappMessage)
     : '';
 
   return (
@@ -469,34 +466,33 @@ export function ContactDrawer({ open, onClose, initialProjectType }: ContactDraw
           <div className="order-2 lg:order-1 lg:col-span-5 bg-[#040B09]/70 border-t lg:border-t-0 lg:border-r border-[#10B981]/16 p-6 sm:p-9 lg:p-10 flex flex-col justify-between gap-8">
             <div className="hidden lg:block">
               <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#10B981]">
-                Project Inquiry · Direct Line
+                {contactCopy.drawerEyebrow}
               </p>
 
               <h2 className="mt-4 font-editorial text-4xl sm:text-[2.8rem] font-normal tracking-[-0.03em] leading-[1.05] text-[#F8FAFC]">
-                Let&apos;s build something{' '}
-                <span className="italic text-[#10B981]">tactile.</span>
+                {contactCopy.drawerTitlePrefix}{' '}
+                <span className="italic text-[#10B981]">{contactCopy.drawerTitleAccent}</span>
               </h2>
 
               <p className="mt-4 text-sm text-[#9EB5AE] leading-relaxed max-w-[34ch]">
-                Share what you&apos;re building, your preferred scope, and timeline. I respond
-                within 24 hours with clear thoughts and availability.
+                {contactCopy.drawerDescription}
               </p>
             </div>
 
             {/* Direct Channels & Socials directly visible without scrolling */}
             <div className="space-y-5 lg:pt-6 lg:border-t border-[#10B981]/15">
               <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-[#6B857D]">
-                Direct Channels
+                {contactCopy.directChannelsLabel}
               </p>
 
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between gap-2 rounded-2xl bg-[#0A1613] border border-[#10B981]/18 px-4 py-3">
                   <a
-                    href={`mailto:${PORTFOLIO_PROFILE.email}`}
+                    href={`mailto:${profile.email}`}
                     className="inline-flex items-center gap-2.5 text-xs sm:text-[13px] text-[#F8FAFC] hover:text-[#10B981] transition-colors truncate"
                   >
                     <Mail className="w-4 h-4 text-[#10B981] shrink-0" aria-hidden="true" />
-                    <span className="truncate">{PORTFOLIO_PROFILE.email}</span>
+                    <span className="truncate">{profile.email}</span>
                   </a>
                   <button
                     type="button"
@@ -537,9 +533,9 @@ export function ContactDrawer({ open, onClose, initialProjectType }: ContactDraw
 
               <div className="pt-2 flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-4">
-                  {PORTFOLIO_PROFILE.socials.map((s) => (
+                  {profile.socials.map((s) => (
                     <a
-                      key={s.label}
+                      key={`${s.label}-${s.url}`}
                       href={s.url}
                       target="_blank"
                       rel="noreferrer"
@@ -550,7 +546,7 @@ export function ContactDrawer({ open, onClose, initialProjectType }: ContactDraw
                   ))}
                 </div>
                 <span className="font-mono text-[10.5px] text-[#5E7870]">
-                  {PORTFOLIO_PROFILE.location.split('·')[0].trim()}
+                  {profile.location.split('·')[0].trim()}
                 </span>
               </div>
             </div>
@@ -564,8 +560,8 @@ export function ContactDrawer({ open, onClose, initialProjectType }: ContactDraw
                   Project Inquiry
                 </p>
                 <span className="font-editorial text-2xl lg:font-mono lg:text-[11px] lg:uppercase lg:tracking-[0.18em] text-[#F8FAFC] lg:text-[#84A198]">
-                  <span className="lg:hidden">Let&apos;s build together.</span>
-                  <span className="hidden lg:inline">Project Brief</span>
+                  <span className="lg:hidden">{contactCopy.briefHeaderMobile}</span>
+                  <span className="hidden lg:inline">{contactCopy.briefHeaderDesktop}</span>
                 </span>
               </div>
               <button
@@ -600,8 +596,8 @@ export function ContactDrawer({ open, onClose, initialProjectType }: ContactDraw
                       setForm({
                         name: '',
                         email: '',
-                        projectType: ENGAGEMENT_SCOPES[0],
-                        budget: BUDGET_RANGES[2],
+                        projectType: scopes[0],
+                        budget: budgets[Math.min(2, budgets.length - 1)] ?? budgets[0],
                         message: '',
                       });
                       onClose();
@@ -624,7 +620,7 @@ export function ContactDrawer({ open, onClose, initialProjectType }: ContactDraw
                     aria-label="Engagement scope"
                     className="flex flex-wrap gap-2"
                   >
-                    {ENGAGEMENT_SCOPES.map((scope) => {
+                    {scopes.map((scope) => {
                       const active = form.projectType === scope;
                       return (
                         <button
@@ -656,7 +652,7 @@ export function ContactDrawer({ open, onClose, initialProjectType }: ContactDraw
                     aria-label="Budget range"
                     className="flex flex-wrap gap-2"
                   >
-                    {BUDGET_RANGES.map((tier) => {
+                    {budgets.map((tier) => {
                       const active = form.budget === tier;
                       return (
                         <button
@@ -744,11 +740,11 @@ export function ContactDrawer({ open, onClose, initialProjectType }: ContactDraw
                     data-testid="contact-submit-btn"
                     className="w-full sm:w-auto btn-kinetic px-8 py-3.5 bg-[#10B981] text-[#040B09] font-semibold cursor-pointer"
                   >
-                    <span>Send Project Inquiry</span>
+                    <span>{contactCopy.submitCta}</span>
                     <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
                   </button>
                   <span className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#6B857D]">
-                    Replies within 24h
+                    {contactCopy.responseTimeNote}
                   </span>
                 </div>
               </form>
@@ -766,6 +762,12 @@ interface ResumeModalProps {
 }
 
 export function ResumeModal({ open, onClose }: ResumeModalProps) {
+  const { content, resolveAssetUrl } = usePortfolio();
+  const profile = content.profile;
+  const experience = content.experience;
+  const skills = content.skills;
+  const achievements = content.achievements;
+  const resolvedResumeUrl = resolveAssetUrl(profile.resumePdfUrl);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -780,7 +782,7 @@ export function ResumeModal({ open, onClose }: ResumeModalProps) {
   if (!open) return null;
 
   const handleCopyEmail = () => {
-    navigator.clipboard?.writeText(PORTFOLIO_PROFILE.email).catch(() => {});
+    navigator.clipboard?.writeText(profile.email).catch(() => {});
     setCopied(true);
     window.setTimeout(() => setCopied(false), 2000);
   };
@@ -803,7 +805,7 @@ export function ResumeModal({ open, onClose }: ResumeModalProps) {
             <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-[#059669]">
               Curriculum Vitae
             </p>
-            <h2 className="font-editorial text-2xl sm:text-3xl">{PORTFOLIO_PROFILE.fullName}</h2>
+            <h2 className="font-editorial text-2xl sm:text-3xl">{profile.fullName}</h2>
           </div>
 
           <div className="flex items-center gap-2">
@@ -815,10 +817,10 @@ export function ResumeModal({ open, onClose }: ResumeModalProps) {
               {copied ? <Check className="w-3.5 h-3.5 text-[#059669]" /> : <Copy className="w-3.5 h-3.5" />}
               <span>{copied ? 'Copied' : 'Email'}</span>
             </button>
-            {PORTFOLIO_PROFILE.resumePdfUrl ? (
+            {resolvedResumeUrl ? (
               <a
-                href={PORTFOLIO_PROFILE.resumePdfUrl}
-                download={PORTFOLIO_PROFILE.resumeFileName}
+                href={resolvedResumeUrl}
+                download={profile.resumeFileName}
                 data-testid="resume-download-pdf-btn"
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#064E3B] text-[#F8FAFC] text-xs font-medium hover:bg-[#059669] transition-colors cursor-pointer"
               >
@@ -849,12 +851,12 @@ export function ResumeModal({ open, onClose }: ResumeModalProps) {
 
         <div className="p-6 sm:p-9 overflow-y-auto space-y-8">
           <div>
-            <p className="text-sm font-medium text-[#061310]">{PORTFOLIO_PROFILE.role}</p>
+            <p className="text-sm font-medium text-[#061310]">{profile.role}</p>
             <p className="font-mono text-xs text-[#4C665E] mt-0.5">
-              {PORTFOLIO_PROFILE.location} · {PORTFOLIO_PROFILE.email}
+              {profile.location} · {profile.email}
             </p>
             <p className="mt-3 text-sm text-[#334842] leading-relaxed">
-              {PORTFOLIO_PROFILE.approachSummary}
+              {profile.approachSummary}
             </p>
           </div>
 
@@ -863,7 +865,7 @@ export function ResumeModal({ open, onClose }: ResumeModalProps) {
               Experience
             </h3>
             <div className="space-y-5">
-              {EXPERIENCE_TIMELINE.map((exp) => (
+              {experience.map((exp) => (
                 <div key={exp.id} className="pb-5 border-b border-[#064E3B]/12 last:border-b-0">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2">
@@ -889,7 +891,7 @@ export function ResumeModal({ open, onClose }: ResumeModalProps) {
                 Skills &amp; Stack
               </h3>
               <div className="space-y-2.5 text-xs text-[#2A3F39]">
-                {SKILL_GROUPS.map((g) => (
+                {skills.map((g) => (
                   <p key={g.id}>
                     <strong className="text-[#061310]">{g.title}:</strong> {g.items.join(', ')}
                   </p>
@@ -900,7 +902,7 @@ export function ResumeModal({ open, onClose }: ResumeModalProps) {
               <h3 className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#059669] mb-3">
                 Education &amp; Recognition
               </h3>
-              {PORTFOLIO_PROFILE.education.map((edu) => (
+              {profile.education.map((edu) => (
                 <div key={edu.id} className="mb-3 text-xs text-[#2A3F39]">
                   <p className="font-semibold text-[#061310]">{edu.degree}</p>
                   <p>
@@ -910,7 +912,7 @@ export function ResumeModal({ open, onClose }: ResumeModalProps) {
                 </div>
               ))}
               <ul className="space-y-1 text-xs text-[#2A3F39]">
-                {CERTIFICATIONS_AND_ACHIEVEMENTS.map((item) => (
+                {achievements.map((item) => (
                   <li key={item.id}>
                     · [{item.category}] {item.title} ({item.year})
                   </li>
@@ -925,6 +927,7 @@ export function ResumeModal({ open, onClose }: ResumeModalProps) {
 }
 
 export function RouteTransitionCurtain({ active }: { active: boolean }) {
+  const { content } = usePortfolio();
   if (!active) return null;
   return (
     <div
@@ -933,7 +936,7 @@ export function RouteTransitionCurtain({ active }: { active: boolean }) {
     >
       <div className="flex flex-col items-center gap-3">
         <span className="font-editorial text-4xl text-[#F8FAFC] tracking-[-0.03em]">
-          {PORTFOLIO_PROFILE.brandMark}
+          {content.profile.brandMark}
           <span className="text-[#10B981]">.</span>
         </span>
         <div className="w-16 h-[2px] bg-[#10B981]" />

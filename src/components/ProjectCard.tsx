@@ -1,5 +1,6 @@
 import { ArrowRight, ArrowUpRight, Github } from 'lucide-react';
 import type { PortfolioProject } from '../data/portfolioData';
+import { usePortfolio } from '../data/portfolioStore';
 
 interface ProjectCardProps {
   project: PortfolioProject;
@@ -9,7 +10,7 @@ interface ProjectCardProps {
   onSelect: (slug: string) => void;
 }
 
-function ProceduralProjectArt({ kind, title }: { kind: NonNullable<PortfolioProject['proceduralArt']>; title: string }) {
+function ProceduralProjectArt({ kind, title, monogramLetter }: { kind: NonNullable<PortfolioProject['proceduralArt']>; title: string; monogramLetter: string }) {
   if (kind === 'monogram') {
     return (
       <div className="relative w-full h-full bg-gradient-to-br from-[#06221B] via-[#071612] to-[#040B09] flex items-center justify-center overflow-hidden">
@@ -35,7 +36,7 @@ function ProceduralProjectArt({ kind, title }: { kind: NonNullable<PortfolioProj
             strokeWidth="2.5"
             strokeOpacity="0.82"
           >
-            A
+            {monogramLetter}
           </text>
           {Array.from({ length: 42 }).map((_, i) => {
             const angle = (i / 42) * Math.PI * 2;
@@ -93,6 +94,10 @@ export function ProjectCard({
   mediaParallaxRef,
   onSelect,
 }: ProjectCardProps) {
+  const { content, resolveAssetUrl } = usePortfolio();
+  const thumbnailUrl = resolveAssetUrl(project.thumbnail);
+  const monogramLetter = content.profile.brandMark.trim().slice(0, 1).toUpperCase() || 'A';
+
   return (
     <article className="work-card group flex flex-col">
       <button
@@ -105,9 +110,9 @@ export function ProjectCard({
           className={`relative w-full ${aspectClass} rounded-[22px] overflow-hidden bg-[#0A1613] border border-[#10B981]/16 transition-colors duration-300 group-hover:border-[#10B981]/50 shadow-[0_24px_60px_rgba(4,11,9,0.52)]`}
         >
           <div ref={mediaParallaxRef} className="w-full h-full will-change-transform">
-            {project.thumbnail ? (
+            {thumbnailUrl ? (
               <img
-                src={project.thumbnail}
+                src={thumbnailUrl}
                 alt={`${project.title} — ${project.summary}`}
                 loading="lazy"
                 referrerPolicy="no-referrer"
@@ -115,7 +120,7 @@ export function ProjectCard({
               />
             ) : project.proceduralArt ? (
               <div className="w-full h-full transition-transform duration-700 ease-out group-hover:scale-[1.04]">
-                <ProceduralProjectArt kind={project.proceduralArt} title={project.title} />
+                <ProceduralProjectArt kind={project.proceduralArt} title={project.title} monogramLetter={monogramLetter} />
               </div>
             ) : null}
           </div>

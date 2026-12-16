@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import type { PortfolioProject, ProjectCategory } from '../data/portfolioData';
+import { usePortfolio } from '../data/portfolioStore';
 import { ProjectCard } from './ProjectCard';
 import { ScrollDepthReveal } from './ScrollDepthReveal';
 
@@ -25,6 +26,8 @@ export function SelectedWorksSection({
   onSelectProject,
   onNavigateArchive,
 }: SelectedWorksSectionProps) {
+  const { content } = usePortfolio();
+  const copy = content.sections.selectedWorks;
   const sectionRef = useRef<HTMLElement>(null);
   const [prefersReduced, setPrefersReduced] = useState(false);
   const [headerRevealed, setHeaderRevealed] = useState(false);
@@ -96,10 +99,10 @@ export function SelectedWorksSection({
       >
         <div>
           <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#10B981]">
-            Selected Works · 2025 — 2026
+            {copy.eyebrow}
           </p>
           <h2 className="mt-3 font-editorial text-4xl sm:text-5xl lg:text-[3.6rem] font-normal tracking-[-0.025em] leading-[1.06] text-[#F8FAFC]">
-            Products &amp; Spatial Builds
+            {copy.heading}
           </h2>
         </div>
 
@@ -166,7 +169,7 @@ export function SelectedWorksSection({
       <ScrollDepthReveal variant="subtle" columnIndex={0} isDesktop={isDesktop}>
         <div className="mt-16 pt-10 border-t border-[#10B981]/15 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
           <p className="text-sm text-[#94ABA4] max-w-[48ch]">
-            Exploring more interactive studies, architectural breakdowns, and experimental WebGL builds?
+            {copy.footerPrompt}
           </p>
           <button
             type="button"
@@ -174,7 +177,7 @@ export function SelectedWorksSection({
             data-testid="view-archive-btn"
             className="btn-kinetic px-7 py-3.5 bg-[#064E3B]/30 border border-[#10B981]/35 text-[#F8FAFC] cursor-pointer self-start sm:self-auto"
           >
-            <span>Explore Full Archive ({totalProjectsCount})</span>
+            <span>{copy.archiveCtaLabel} ({totalProjectsCount})</span>
             <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>

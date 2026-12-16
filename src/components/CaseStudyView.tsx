@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Github } from 'lucide-react';
 import type { PortfolioProject } from '../data/portfolioData';
+import { usePortfolio } from '../data/portfolioStore';
 import {
   clamp,
   computeHandoffCharge,
@@ -28,6 +29,7 @@ export function CaseStudyView({
   onBack,
   onOpenProject,
 }: CaseStudyViewProps) {
+  const { resolveAssetUrl } = usePortfolio();
   const railRef = useRef<HTMLDivElement>(null);
   const portalRef = useRef<HTMLElement>(null);
   const chargeBarRef = useRef<HTMLDivElement>(null);
@@ -621,7 +623,7 @@ export function CaseStudyView({
             {slide.kind === 'image' && slide.image && (
               <div className="flex-1 mx-6 sm:mx-8 my-5 rounded-[18px] overflow-hidden bg-black/15">
                 <img
-                  src={slide.image}
+                  src={resolveAssetUrl(slide.image)}
                   alt={slide.title}
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover"

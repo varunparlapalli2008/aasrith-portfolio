@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
-import { PORTFOLIO_PROFILE } from '../data/portfolioData';
+import { usePortfolio } from '../data/portfolioStore';
 import {
   computeRelativeZoneCenter,
   generateBraceTargets,
@@ -39,6 +39,8 @@ export function DualParticleMorphSection({
   onOpenResume,
   onOpenContact,
 }: DualParticleMorphSectionProps) {
+  const { content } = usePortfolio();
+  const pillars = content.profile.collaborationPillars;
   const sectionRef = useRef<HTMLElement>(null);
   const leftZoneRef = useRef<HTMLDivElement>(null);
   const rightZoneRef = useRef<HTMLDivElement>(null);
@@ -297,13 +299,13 @@ export function DualParticleMorphSection({
           <ScrollDepthReveal variant="panel" columnIndex={0}>
             <div className="relative flex flex-col items-center rounded-full px-8 py-7 bg-[radial-gradient(ellipse_at_center,rgba(6,17,14,0.82)_0%,rgba(6,17,14,0.42)_62%,transparent_100%)]">
               <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#10B981] mb-4">
-                {PORTFOLIO_PROFILE.collaborationPillars.left.kicker}
+                {pillars.left.kicker}
               </p>
               <h2 className="font-editorial text-3xl sm:text-4xl lg:text-[2.55rem] font-normal tracking-[-0.025em] leading-[1.14] text-[#F8FAFC] max-w-[14ch]">
-                {PORTFOLIO_PROFILE.collaborationPillars.left.title}
+                {pillars.left.title}
               </h2>
               <p className="mt-4 text-sm text-[#94ABA4] max-w-[30ch] leading-relaxed">
-                {PORTFOLIO_PROFILE.collaborationPillars.left.description}
+                {pillars.left.description}
               </p>
               <div className="mt-8">
                 <button
@@ -311,7 +313,7 @@ export function DualParticleMorphSection({
                   onClick={onOpenResume}
                   className="btn-kinetic px-7 py-3 bg-[#F8FAFC] text-[#040B09] whitespace-nowrap cursor-pointer"
                 >
-                  <span>{PORTFOLIO_PROFILE.collaborationPillars.left.ctaLabel}</span>
+                  <span>{pillars.left.ctaLabel}</span>
                   <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
                 </button>
               </div>
@@ -330,13 +332,13 @@ export function DualParticleMorphSection({
           <ScrollDepthReveal variant="panel" columnIndex={1}>
             <div className="relative flex flex-col items-center rounded-full px-8 py-7 bg-[radial-gradient(ellipse_at_center,rgba(6,17,14,0.86)_0%,rgba(6,17,14,0.52)_64%,transparent_100%)]">
               <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#34D399] mb-4">
-                {PORTFOLIO_PROFILE.collaborationPillars.right.kicker}
+                {pillars.right.kicker}
               </p>
               <h2 className="font-editorial text-3xl sm:text-4xl lg:text-[2.55rem] font-normal tracking-[-0.025em] leading-[1.14] text-[#F8FAFC] max-w-[15ch]">
-                {PORTFOLIO_PROFILE.collaborationPillars.right.title}
+                {pillars.right.title}
               </h2>
               <p className="mt-4 text-sm text-[#94ABA4] max-w-[30ch] leading-relaxed">
-                {PORTFOLIO_PROFILE.collaborationPillars.right.description}
+                {pillars.right.description}
               </p>
               <div className="mt-8">
                 <button
@@ -344,7 +346,7 @@ export function DualParticleMorphSection({
                   onClick={onOpenContact}
                   className="btn-kinetic px-7 py-3 bg-[#064E3B]/55 border border-[#10B981]/40 text-[#F8FAFC] whitespace-nowrap cursor-pointer"
                 >
-                  <span>{PORTFOLIO_PROFILE.collaborationPillars.right.ctaLabel}</span>
+                  <span>{pillars.right.ctaLabel}</span>
                   <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
                 </button>
               </div>

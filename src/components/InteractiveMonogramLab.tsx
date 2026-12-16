@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { PORTFOLIO_PROFILE, SKILL_GROUPS } from '../data/portfolioData';
+import { usePortfolio } from '../data/portfolioStore';
 import { ScrollDepthReveal } from './ScrollDepthReveal';
 
 /**
@@ -8,7 +8,14 @@ import { ScrollDepthReveal } from './ScrollDepthReveal';
  * with the interactive Capabilities & Stack index on the right.
  */
 export function InteractiveMonogramLab() {
-  const [activeSkillId, setActiveSkillId] = useState<string>(SKILL_GROUPS[0].id);
+  const { content } = usePortfolio();
+  const profile = content.profile;
+  const skillGroups = content.skills;
+  const sectionCopy = content.sections.skills;
+  const [activeSkillId, setActiveSkillId] = useState<string>(skillGroups[0]?.id ?? '');
+  const resolvedActiveId = skillGroups.some((g) => g.id === activeSkillId)
+    ? activeSkillId
+    : (skillGroups[0]?.id ?? '');
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
@@ -17,13 +24,13 @@ export function InteractiveMonogramLab() {
         <ScrollDepthReveal variant="panel" columnIndex={0}>
           <div>
             <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#10B981]">
-              Skills &amp; Stack
+              {sectionCopy.eyebrow}
             </p>
             <h2 className="mt-3 font-editorial text-4xl sm:text-5xl font-normal tracking-[-0.025em] leading-[1.08] text-[#F8FAFC]">
-              {PORTFOLIO_PROFILE.skillsHeading}
+              {profile.skillsHeading}
             </h2>
             <p className="mt-4 text-sm sm:text-[15px] text-[#94ABA4] leading-relaxed max-w-[42ch]">
-              {PORTFOLIO_PROFILE.skillsSummary}
+              {profile.skillsSummary}
             </p>
           </div>
         </ScrollDepthReveal>
@@ -31,8 +38,8 @@ export function InteractiveMonogramLab() {
 
       {/* Right: Interactive Capabilities & Stack Accordion */}
       <div className="lg:col-span-7 divide-y divide-[#10B981]/15 border-t border-b border-[#10B981]/15">
-        {SKILL_GROUPS.map((group) => {
-          const isOpen = activeSkillId === group.id;
+        {skillGroups.map((group) => {
+          const isOpen = resolvedActiveId === group.id;
           return (
             <ScrollDepthReveal key={group.id} variant="subtle" columnIndex={1}>
               <div>

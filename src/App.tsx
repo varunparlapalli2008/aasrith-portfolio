@@ -8,16 +8,15 @@ import {
   FileText,
   MessageCircle,
 } from 'lucide-react';
-import {
-  CERTIFICATIONS_AND_ACHIEVEMENTS,
-  EXPERIENCE_TIMELINE,
-  PORTFOLIO_PROFILE,
-  PROJECTS,
-  SERVICES,
-  TESTIMONIALS,
-  type AchievementFilter,
-  type ProjectCategory,
+import type {
+  AchievementFilter,
+  ProjectCategory,
 } from './data/portfolioData';
+import {
+  isStudioRouteLocation,
+  usePortfolio,
+} from './data/portfolioStore';
+import { StudioView } from './components/StudioView';
 import {
   buildWhatsAppUrl,
   filterAchievements,
@@ -64,8 +63,22 @@ const ACHIEVEMENT_FILTERS: AchievementFilter[] = [
 ];
 
 export default function App() {
+  const { content, resolveAssetUrl } = usePortfolio();
+  const profile = content.profile;
+  const sections = content.sections;
+  const projects = content.projects;
+  const experienceTimeline = content.experience;
+  const achievements = content.achievements;
+  const services = content.services;
+  const testimonials = content.testimonials;
+
+  const [isStudioRoute, setIsStudioRoute] = useState<boolean>(() =>
+    typeof window !== 'undefined'
+      ? isStudioRouteLocation(window.location.pathname, window.location.hash)
+      : false
+  );
   const [view, setView] = useState<RouteView>('home');
-  const [activeSlug, setActiveSlug] = useState<string>(PROJECTS[0].slug);
+  const [activeSlug, setActiveSlug] = useState<string>(projects[0]?.slug ?? '');
   const [selectedHomeCategory, setSelectedHomeCategory] = useState<ProjectCategory>('All');
   const [selectedAchievementFilter, setSelectedAchievementFilter] =
     useState<AchievementFilter>('All');
@@ -80,6 +93,39 @@ export default function App() {
   const [isDesktop, setIsDesktop] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth >= 1024 : true
   );
+
+  useEffect(() => {
+    const syncRoute = () => {
+      setIsStudioRoute(isStudioRouteLocation(window.location.pathname, window.location.hash));
+    };
+    window.addEventListener('popstate', syncRoute);
+    window.addEventListener('hashchange', syncRoute);
+    return () => {
+      window.removeEventListener('popstate', syncRoute);
+      window.removeEventListener('hashchange', syncRoute);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    if (sections.seo.pageTitle) {
+      document.title = sections.seo.pageTitle;
+    }
+    const metaDesc = document.querySelector('meta[name="description"]');
+    if (metaDesc && sections.seo.pageDescription) {
+      metaDesc.setAttribute('content', sections.seo.pageDescription);
+    }
+  }, [sections.seo.pageTitle, sections.seo.pageDescription]);
+
+  const handleExitStudio = useCallback(() => {
+    if (typeof window !== 'undefined') {
+      const cleanUrl = window.location.pathname.replace(/\/studio\/?$/, '') || '/';
+      window.history.pushState({}, '', cleanUrl);
+    }
+    setIsStudioRoute(false);
+    setView('home');
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  }, []);
 
   useEffect(() => {
     const mq = window.matchMedia('(min-width: 1024px)');
@@ -104,33 +150,36 @@ export default function App() {
   }, [view]);
 
   const activeProject = useMemo(
-    () => PROJECTS.find((p) => p.slug === activeSlug) ?? PROJECTS[0],
-    [activeSlug]
+    () => projects.find((p) => p.slug === activeSlug) ?? projects[0],
+    [projects, activeSlug]
   );
 
   const nextProject = useMemo(
-    () => getNextProject(PROJECTS, activeProject.slug) ?? PROJECTS[0],
-    [activeProject.slug]
+    () => (activeProject ? getNextProject(projects, activeProject.slug) ?? projects[0] : undefined),
+    [projects, activeProject]
   );
 
   const featuredProjects = useMemo(
-    () => filterProjects(PROJECTS, selectedHomeCategory).slice(0, 6),
-    [selectedHomeCategory]
+    () => filterProjects(projects, selectedHomeCategory).slice(0, 6),
+    [projects, selectedHomeCategory]
   );
 
   const visibleAchievements = useMemo(
-    () => filterAchievements(CERTIFICATIONS_AND_ACHIEVEMENTS, selectedAchievementFilter),
-    [selectedAchievementFilter]
+    () => filterAchievements(achievements, selectedAchievementFilter),
+    [achievements, selectedAchievementFilter]
   );
 
   const whatsappHref = useMemo(
     () =>
       buildWhatsAppUrl(
-        PORTFOLIO_PROFILE.whatsappNumber,
-        PORTFOLIO_PROFILE.whatsappMessage
+        profile.whatsappNumber,
+        profile.whatsappMessage
       ),
-    []
+    [profile.whatsappNumber, profile.whatsappMessage]
   );
+
+  const resolvedAboutImage = resolveAssetUrl(profile.aboutImage);
+  const resolvedResumeUrl = resolveAssetUrl(profile.resumePdfUrl);
 
   const runTransition = useCallback((fn: () => void) => {
     ambientSound.playTick();
@@ -194,12 +243,16 @@ export default function App() {
   };
 
   const handleCopyEmail = () => {
-    navigator.clipboard?.writeText(PORTFOLIO_PROFILE.email).catch(() => {});
+    navigator.clipboard?.writeText(profile.email).catch(() => {});
     setEmailCopied(true);
     window.setTimeout(() => setEmailCopied(false), 2200);
   };
 
-  const isLightHeader = view === 'case-study' && activeProject.theme.isLight;
+  if (isStudioRoute) {
+    return <StudioView onExitStudio={handleExitStudio} />;
+  }
+
+  const isLightHeader = view === 'case-study' && Boolean(activeProject?.theme.isLight);
 
   return (
     <div className="min-h-screen bg-[#040B09] text-[#F8FAFC] selection:bg-[#10B981] selection:text-[#040B09]">
@@ -219,7 +272,7 @@ export default function App() {
 
       {view !== 'case-study' && <ScrollEdgeIndicator progress={scrollProgress} />}
 
-      {view === 'case-study' && (
+      {view === 'case-study' && activeProject && nextProject && (
         <main>
           <CaseStudyView
             project={activeProject}
@@ -247,7 +300,7 @@ export default function App() {
             {isDesktop && (
               <div className="absolute inset-0 z-0">
                 <HeroPebbleMonogram3D
-                  letter={PORTFOLIO_PROFILE.monogram}
+                  letter={profile.monogram}
                   className="w-full h-full"
                 />
                 {/* Soft edge gradient on far-left so Hero typography retains crisp contrast with zero seam */}
@@ -267,23 +320,23 @@ export default function App() {
                 <div className="lg:col-span-6 flex flex-col items-start pointer-events-auto">
                   <div>
                     <p className="font-display text-sm font-medium text-[#F8FAFC] leading-tight">
-                      {PORTFOLIO_PROFILE.fullName}
+                      {profile.fullName}
                     </p>
                     <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-[#10B981] mt-0.5">
-                      {PORTFOLIO_PROFILE.role}
+                      {profile.role}
                     </p>
                   </div>
 
                   <h1 className="mt-5 font-editorial text-[2.85rem] sm:text-[4.15rem] lg:text-[4.65rem] font-normal tracking-[-0.03em] leading-[1.03] text-[#F8FAFC]">
-                    {PORTFOLIO_PROFILE.heroHeadline.prefix}{' '}
+                    {profile.heroHeadline.prefix}{' '}
                     <span className="italic text-[#10B981]">
-                      {PORTFOLIO_PROFILE.heroHeadline.accent}
+                      {profile.heroHeadline.accent}
                     </span>{' '}
-                    {PORTFOLIO_PROFILE.heroHeadline.suffix}
+                    {profile.heroHeadline.suffix}
                   </h1>
 
                   <p className="mt-6 text-base sm:text-[17px] text-[#9EB5AE] leading-relaxed max-w-[46ch]">
-                    {PORTFOLIO_PROFILE.heroLead}
+                    {profile.heroLead}
                   </p>
 
                   <div className="mt-8 flex flex-wrap items-center gap-4">
@@ -292,19 +345,19 @@ export default function App() {
                       onClick={() => handleNavigateSection('selected-work')}
                       className="btn-kinetic px-7 py-3.5 bg-[#F8FAFC] text-[#040B09] cursor-pointer"
                     >
-                      <span>Explore Selected Work</span>
+                      <span>{sections.hero.exploreCtaLabel}</span>
                       <ArrowDownRight className="w-4 h-4" aria-hidden="true" />
                     </button>
 
-                    {PORTFOLIO_PROFILE.resumePdfUrl ? (
+                    {resolvedResumeUrl ? (
                       <a
-                        href={PORTFOLIO_PROFILE.resumePdfUrl}
-                        download={PORTFOLIO_PROFILE.resumeFileName}
+                        href={resolvedResumeUrl}
+                        download={profile.resumeFileName}
                         data-testid="hero-resume-download-link"
                         className="btn-kinetic px-6 py-3.5 bg-[#064E3B]/30 border border-[#10B981]/35 text-[#F8FAFC] cursor-pointer"
                       >
                         <Download className="w-4 h-4" aria-hidden="true" />
-                        <span>Resume PDF</span>
+                        <span>{sections.hero.resumeDownloadLabel}</span>
                       </a>
                     ) : (
                       <button
@@ -314,13 +367,13 @@ export default function App() {
                         className="btn-kinetic px-6 py-3.5 bg-[#064E3B]/30 border border-[#10B981]/35 text-[#F8FAFC] cursor-pointer"
                       >
                         <FileText className="w-4 h-4" aria-hidden="true" />
-                        <span>Resume / PDF</span>
+                        <span>{sections.hero.resumeFallbackLabel}</span>
                       </button>
                     )}
                   </div>
 
                   <p className="mt-7 font-mono text-[11px] uppercase tracking-[0.16em] text-[#6B857D]">
-                    {PORTFOLIO_PROFILE.location}
+                    {profile.location}
                   </p>
                 </div>
 
@@ -329,7 +382,7 @@ export default function App() {
                   <div className="lg:col-span-6">
                     <div className="relative w-full h-[380px] sm:h-[450px] pointer-events-auto">
                       <HeroPebbleMonogram3D
-                        letter={PORTFOLIO_PROFILE.monogram}
+                        letter={profile.monogram}
                         className="w-full h-full"
                       />
                     </div>
@@ -339,9 +392,9 @@ export default function App() {
 
               {/* Architectural Metric Strip (Real-Time Animated Count-Up) */}
               <div className="mt-10 pt-7 border-t border-[#10B981]/18 grid grid-cols-2 lg:grid-cols-4 gap-8 pointer-events-auto">
-                {PORTFOLIO_PROFILE.stats.map((stat, idx) => (
+                {profile.stats.map((stat, idx) => (
                   <AnimatedMetricValue
-                    key={stat.label}
+                    key={`${stat.label}-${idx}`}
                     value={stat.value}
                     label={stat.label}
                     index={idx}
@@ -364,14 +417,14 @@ export default function App() {
                 <div className="lg:col-span-7">
                   <ScrollDepthReveal variant="panel" columnIndex={0} isDesktop={isDesktop}>
                     <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#10B981] mb-6">
-                      About Me
+                      {sections.about.eyebrow}
                     </p>
                     <ScrollRevealStatement
-                      text={PORTFOLIO_PROFILE.aboutShortIntro}
-                      highlightWords={PORTFOLIO_PROFILE.aboutHighlightWords}
+                      text={profile.aboutShortIntro}
+                      highlightWords={profile.aboutHighlightWords}
                     />
                     <div className="mt-7 space-y-4">
-                      {PORTFOLIO_PROFILE.aboutDetailedBackground.map((paragraph, idx) => (
+                      {profile.aboutDetailedBackground.map((paragraph, idx) => (
                         <p
                           key={idx}
                           className="text-sm sm:text-base text-[#94ABA4] leading-relaxed max-w-[56ch]"
@@ -389,8 +442,8 @@ export default function App() {
                       <div className="group relative w-full max-w-[460px] lg:ml-auto aspect-[4/5] rounded-[26px] overflow-hidden border border-[#10B981]/22 bg-[#0A1613] shadow-[0_28px_70px_rgba(4,11,9,0.65)]">
                         <div ref={mediaRef} className="w-full h-full will-change-transform">
                           <img
-                            src={PORTFOLIO_PROFILE.aboutImage}
-                            alt={`${PORTFOLIO_PROFILE.fullName} — creative engineering studio workspace`}
+                            src={resolvedAboutImage}
+                            alt={`${profile.fullName} — creative engineering studio workspace`}
                             className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                           />
                         </div>
@@ -409,7 +462,7 @@ export default function App() {
           {/* 3. ASYMMETRIC EDITORIAL SHOWCASE (SELECTED WORK WITH SCROLL DEPTH & PARALLAX) */}
           <SelectedWorksSection
             projects={featuredProjects}
-            totalProjectsCount={PROJECTS.length}
+            totalProjectsCount={projects.length}
             categories={HOME_FILTER_CATEGORIES}
             selectedCategory={selectedHomeCategory}
             isDesktop={isDesktop}
@@ -436,9 +489,9 @@ export default function App() {
             </div>
           </section>
 
-          {/* 5B. CONDITIONAL FREELANCE SERVICES (Renders only when SERVICES.length > 0) */}
+          {/* 5B. CONDITIONAL FREELANCE SERVICES (Renders only when services.length > 0) */}
           <FreelanceServicesSection
-            services={SERVICES}
+            services={services}
             onRequestProposal={(serviceTitle) => {
               setContactTopic(serviceTitle);
               setContactOpen(true);
@@ -462,22 +515,22 @@ export default function App() {
                   >
                     <div>
                       <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#059669]">
-                        Experience &amp; Education
+                        {sections.experience.eyebrow}
                       </p>
                       <h2 className="mt-3 font-editorial text-4xl sm:text-5xl font-normal tracking-[-0.025em] leading-[1.06] text-[#061310]">
-                        {PORTFOLIO_PROFILE.experienceHeading}
+                        {profile.experienceHeading}
                       </h2>
                       <p className="mt-4 text-sm sm:text-[15px] text-[#3B524C] leading-relaxed max-w-[42ch]">
-                        {PORTFOLIO_PROFILE.approachSummary}
+                        {profile.approachSummary}
                       </p>
                     </div>
 
                     <div className="space-y-6 pt-8 border-t border-[#064E3B]/15">
                       <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-[#4C665E]">
-                        Education
+                        {sections.experience.educationLabel}
                       </p>
                       <div className="space-y-6">
-                        {PORTFOLIO_PROFILE.education.map((edu) => (
+                        {profile.education.map((edu) => (
                           <div key={edu.id}>
                             <div className="flex flex-wrap items-baseline justify-between gap-2">
                               <p className="font-display text-lg font-semibold text-[#061310]">
@@ -491,8 +544,8 @@ export default function App() {
                             </p>
                             {edu.achievements.length > 0 && (
                               <ul className="mt-2.5 space-y-1.5 text-xs sm:text-[13px] text-[#1E332D]">
-                                {edu.achievements.map((ach) => (
-                                  <li key={ach} className="flex items-baseline gap-2">
+                                {edu.achievements.map((ach, aIdx) => (
+                                  <li key={`${ach}-${aIdx}`} className="flex items-baseline gap-2">
                                     <span className="text-[#059669] font-mono">—</span>
                                     <span>{ach}</span>
                                   </li>
@@ -508,7 +561,7 @@ export default function App() {
 
                 {/* Right Column: Experience Timeline (Jobs, Internships & Freelance) */}
                 <div className="lg:col-span-7 divide-y divide-[#064E3B]/15 border-t border-b border-[#064E3B]/15">
-                  {EXPERIENCE_TIMELINE.map((item) => (
+                  {experienceTimeline.map((item) => (
                     <ScrollDepthReveal
                       key={item.id}
                       variant="subtle"
@@ -536,8 +589,8 @@ export default function App() {
                           {item.summary}
                         </p>
                         <ul className="mt-4 space-y-1.5 text-sm text-[#142621]">
-                          {item.highlights.map((hl) => (
-                            <li key={hl} className="flex items-baseline gap-2.5">
+                          {item.highlights.map((hl, hIdx) => (
+                            <li key={`${hl}-${hIdx}`} className="flex items-baseline gap-2.5">
                               <span className="text-[#059669] font-mono text-xs">·</span>
                               <span>{hl}</span>
                             </li>
@@ -550,16 +603,16 @@ export default function App() {
               </div>
 
               {/* Certifications, Awards, Hackathons & Workshops */}
-              {CERTIFICATIONS_AND_ACHIEVEMENTS.length > 0 && (
+              {achievements.length > 0 && (
                 <div className="mt-20 pt-16 border-t border-[#064E3B]/15">
                   <ScrollDepthReveal variant="subtle" columnIndex={0} isDesktop={isDesktop}>
                     <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
                       <div>
                         <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#059669]">
-                          Certifications &amp; Achievements
+                          {sections.experience.achievementsEyebrow}
                         </p>
                         <h3 className="mt-2 font-editorial text-3xl sm:text-4xl font-normal tracking-[-0.025em] text-[#061310]">
-                          Certificates, hackathons &amp; recognition.
+                          {sections.experience.achievementsHeading}
                         </h3>
                       </div>
 
@@ -638,15 +691,15 @@ export default function App() {
               )}
 
               {/* Client & Collaborator Endorsements */}
-              {TESTIMONIALS.length > 0 && (
+              {testimonials.length > 0 && (
                 <div className="mt-20 pt-16 border-t border-[#064E3B]/15">
                   <ScrollDepthReveal variant="subtle" columnIndex={0} isDesktop={isDesktop}>
                     <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#059669] mb-8">
-                      Partner Notes
+                      {sections.experience.partnerNotesLabel}
                     </p>
                   </ScrollDepthReveal>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12">
-                    {TESTIMONIALS.map((t, idx) => (
+                    {testimonials.map((t, idx) => (
                       <ScrollDepthReveal
                         key={t.id}
                         variant="card"
@@ -691,7 +744,7 @@ export default function App() {
             <div className="relative z-10 w-full max-w-[1360px] mx-auto px-5 sm:px-10 pt-6 sm:pt-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4 pointer-events-none">
               <div className="flex flex-wrap items-center gap-4 pointer-events-auto">
                 <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#10B981]">
-                  Next Chapter
+                  {sections.footer.eyebrow}
                 </p>
                 <span className="text-white/20" aria-hidden="true">
                   ·
@@ -705,12 +758,12 @@ export default function App() {
                   {emailCopied ? (
                     <>
                       <Check className="w-3.5 h-3.5 text-[#34D399]" aria-hidden="true" />
-                      <span>Copied {PORTFOLIO_PROFILE.email}</span>
+                      <span>Copied {profile.email}</span>
                     </>
                   ) : (
                     <>
                       <Copy className="w-3.5 h-3.5" aria-hidden="true" />
-                      <span>{PORTFOLIO_PROFILE.email}</span>
+                      <span>{profile.email}</span>
                     </>
                   )}
                 </button>
@@ -733,9 +786,9 @@ export default function App() {
               </div>
 
               <div className="flex flex-wrap items-center gap-5 pointer-events-auto">
-                {PORTFOLIO_PROFILE.socials.map((s) => (
+                {profile.socials.map((s) => (
                   <a
-                    key={s.label}
+                    key={`${s.label}-${s.url}`}
                     href={s.url}
                     target="_blank"
                     rel="noreferrer"
@@ -748,7 +801,7 @@ export default function App() {
                   ·
                 </span>
                 <p className="hidden md:block font-mono text-[11px] uppercase tracking-[0.14em] text-[#6B857D]">
-                  © {new Date().getFullYear()} {PORTFOLIO_PROFILE.fullName}
+                  © {new Date().getFullYear()} {profile.fullName}
                 </p>
               </div>
             </div>
@@ -770,7 +823,7 @@ export default function App() {
                 >
                   <span className="block font-editorial text-[3.5rem] sm:text-[5.25rem] lg:text-[6.5rem] font-normal tracking-[-0.035em] leading-[0.98] text-[#F8FAFC] drop-shadow-[0_10px_28px_rgba(4,11,9,0.88)]">
                     <span className="relative inline-block">
-                      Let&apos;s work
+                      {sections.footer.ctaLine1}
                       <span
                         aria-hidden="true"
                         className="absolute left-0 right-0 -bottom-1 h-[3px] sm:h-[4px] bg-[#F8FAFC] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300 ease-out"
@@ -779,7 +832,7 @@ export default function App() {
                   </span>
                   <span className="block font-editorial italic text-[3.5rem] sm:text-[5.25rem] lg:text-[6.5rem] font-normal tracking-[-0.03em] leading-[0.98] text-[#10B981] drop-shadow-[0_10px_28px_rgba(4,11,9,0.88)]">
                     <span className="relative inline-block">
-                      together!
+                      {sections.footer.ctaLine2}
                       <span
                         aria-hidden="true"
                         className="absolute left-0 right-0 -bottom-1 h-[3px] sm:h-[4px] bg-[#10B981] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300 delay-75 ease-out"
@@ -797,7 +850,7 @@ export default function App() {
                 onClick={() => setContactOpen(true)}
                 className="pointer-events-auto inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full bg-[#10B981] hover:bg-[#34D399] text-[#040B09] shadow-[0_12px_32px_rgba(4,11,9,0.55)] font-mono text-[11px] font-semibold uppercase tracking-[0.16em] transition-all duration-200 hover:-translate-y-0.5 cursor-pointer"
               >
-                <span>Start a Project</span>
+                <span>{sections.footer.primaryCta}</span>
                 <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
 
@@ -808,7 +861,7 @@ export default function App() {
                 className="pointer-events-auto inline-flex items-center gap-2.5 px-5 py-3.5 rounded-full bg-[#064E3B]/90 hover:bg-[#059669] text-[#F8FAFC] border border-[#10B981]/30 shadow-[0_12px_32px_rgba(4,11,9,0.55)] font-mono text-[11px] uppercase tracking-[0.16em] transition-all duration-200 hover:-translate-y-0.5 cursor-pointer"
               >
                 <span aria-hidden="true">↑</span>
-                <span>Back to Top</span>
+                <span>{sections.footer.backToTopLabel}</span>
                 <span aria-hidden="true">↑</span>
               </button>
             </div>
