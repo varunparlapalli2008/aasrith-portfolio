@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { Readable } from 'node:stream';
+import type { IncomingMessage, ServerResponse } from 'node:http';
 import {
   DEFAULT_PORTFOLIO_CONTENT,
   clonePortfolioContent,
@@ -16,6 +18,11 @@ import {
   sanitizeUploadFilename,
   type StagedAsset,
 } from '../services/githubPublish';
+import {
+  handleStudioPublishRequest,
+  handleStudioStatusRequest,
+  resolveServerEnvConfig,
+} from '../../api/_lib/studioServer';
 
 test('verifyStudioPassword accepts 12345 and rejects incorrect passwords', () => {
   assert.equal(verifyStudioPassword('12345'), true);
@@ -126,3 +133,99 @@ test('findReferencedStagedAssets returns only staged files referenced in content
   const referenced = findReferencedStagedAssets(content, staged).map((a) => a.publicUrl);
   assert.deepEqual(referenced.sort(), ['/uploads/123-portrait.jpg', '/uploads/123-resume.pdf']);
 });
+
+test('resolveServerEnvConfig detects configured GitHub env and protects defaults', () => {
+  const unconfigured = resolveServerEnvConfig({});
+  assert.equal(unconfigured.serverConfigured, false);
+  assert.equal(unconfigured.password, '12345');
+  assert.equal(unconfigured.branch, 'main');
+
+  const configured = resolveServerEnvConfig({
+    GITHUB_TOKEN: 'ghp_exampletoken123',
+    GITHUB_REPO: 'https://github.com/octocat/portfolio/tree/prod',
+    STUDIO_PASSWORD: '99999',
+  });
+  assert.equal(configured.serverConfigured, true);
+  assert.equal(configured.repoSlug, 'octocat/portfolio');
+  assert.equal(configured.branch, 'prod');
+  assert.equal(configured.password, '99999');
+});
+
+function createMockReqRes(method: string, bodyObj?: unknown) {
+  const raw = bodyObj !== undefined ? JSON.stringify(bodyObj) : '';
+  const stream = Readable.from(raw ? [raw] : []);
+  const req = Object.assign(stream, { method, headers: {} }) as unknown as IncomingMessage;
+  let statusCode = 200;
+  let responseBody = '';
+  const headers: Record<string, string> = {};
+  const res = {
+    get statusCode() {
+      return statusCode;
+    },
+    set statusCode(code: number) {
+      statusCode = code;
+    },
+    setHeader(name: string, val: string) {
+      headers[name.toLowerCase()] = val;
+    },
+    end(chunk?: string) {
+      if (chunk) responseBody += chunk;
+    },
+  } as unknown as ServerResponse;
+  return {
+    req,
+    res,
+    getStatus: () => statusCode,
+    getJson: () => JSON.parse(responseBody) as Record<string, unknown>,
+    getRaw: () => responseBody,
+  };
+}
+
+test('studio-status endpoint never exposes token and validates password', async () => {
+  const env = {
+    GITHUB_TOKEN: 'ghp_secret_must_never_leak',
+    GITHUB_REPO: 'https://github.com/octocat/portfolio',
+    GITHUB_BRANCH: 'main',
+  };
+
+  const getCtx = createMockReqRes('GET');
+  await handleStudioStatusRequest(getCtx.req, getCtx.res, env);
+  assert.equal(getCtx.getStatus(), 200);
+  assert.equal(getCtx.getRaw().includes('ghp_secret_must_never_leak'), false);
+  assert.deepEqual(getCtx.getJson(), {
+    ok: true,
+    serverConfigured: true,
+    repoSlug: 'octocat/portfolio',
+    branch: 'main',
+  });
+
+  const badAuth = createMockReqRes('POST', { password: 'wrong' });
+  await handleStudioStatusRequest(badAuth.req, badAuth.res, env);
+  assert.equal(badAuth.getStatus(), 401);
+  assert.equal(badAuth.getJson().authenticated, false);
+
+  const goodAuth = createMockReqRes('POST', { password: '12345' });
+  await handleStudioStatusRequest(goodAuth.req, goodAuth.res, env);
+  assert.equal(goodAuth.getStatus(), 200);
+  assert.equal(goodAuth.getJson().authenticated, true);
+});
+
+test('studio publish endpoint rejects invalid password and unconfigured env', async () => {
+  const badPwd = createMockReqRes('POST', {
+    password: 'wrong',
+    content: DEFAULT_PORTFOLIO_CONTENT,
+  });
+  await handleStudioPublishRequest(badPwd.req, badPwd.res, {
+    GITHUB_TOKEN: 'ghp_secret',
+    GITHUB_REPO: 'octocat/portfolio',
+  });
+  assert.equal(badPwd.getStatus(), 401);
+
+  const missingEnv = createMockReqRes('POST', {
+    password: '12345',
+    content: DEFAULT_PORTFOLIO_CONTENT,
+  });
+  await handleStudioPublishRequest(missingEnv.req, missingEnv.res, {});
+  assert.equal(missingEnv.getStatus(), 503);
+});
+

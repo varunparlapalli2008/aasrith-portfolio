@@ -2,19 +2,37 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
-import {defineConfig} from 'vite';
+import {defineConfig, loadEnv} from 'vite';
+import {
+  handleStudioPublishRequest,
+  handleStudioStatusRequest,
+} from './api/_lib/studioServer';
 
-export default defineConfig(() => {
+export default defineConfig(({mode}) => {
+  const env = loadEnv(mode, process.cwd(), '');
+
   return {
     plugins: [
       react(),
       tailwindcss(),
+      {
+        name: 'studio-api-dev-middleware',
+        apply: 'serve' as const,
+        configureServer(server) {
+          server.middlewares.use('/api/studio-status', (req, res) => {
+            void handleStudioStatusRequest(req, res, env);
+          });
+          server.middlewares.use('/api/publish', (req, res) => {
+            void handleStudioPublishRequest(req, res, env);
+          });
+        },
+      },
       // Copies src/assets into dist/ so root-relative URLs like
       // "/src/assets/images/..." (e.g. generate_image output) still resolve
       // in production builds. Do not remove.
       {
         name: 'copy-unbundled-src-assets',
-        apply: 'build',
+        apply: 'build' as const,
         closeBundle(error?: Error): void {
           if (error) {
             return;

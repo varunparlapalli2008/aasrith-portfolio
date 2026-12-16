@@ -81,6 +81,7 @@ export function StudioView({ onExitStudio }: { onExitStudio: () => void }) {
     githubConfig,
     setGithubConfig,
     isGitHubConfigured,
+    serverStatus,
     isPublishing,
     lastPublishInfo,
     publishChanges,
@@ -95,18 +96,25 @@ export function StudioView({ onExitStudio }: { onExitStudio: () => void }) {
   const [passwordInput, setPasswordInput] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [authError, setAuthError] = useState('');
+  const [unlocking, setUnlocking] = useState(false);
   const [activeTab, setActiveTab] = useState<StudioTab>('identity');
   const [publishModalOpen, setPublishModalOpen] = useState(false);
   const [jsonStatus, setJsonStatus] = useState<string | null>(null);
   const jsonInputRef = useRef<HTMLInputElement>(null);
 
-  const handleUnlock = (e: FormEvent) => {
+  const handleUnlock = async (e: FormEvent) => {
     e.preventDefault();
-    if (unlockStudio(passwordInput)) {
-      setAuthError('');
-      setPasswordInput('');
-    } else {
-      setAuthError('Incorrect password. Please try again.');
+    setUnlocking(true);
+    setAuthError('');
+    try {
+      const res = await unlockStudio(passwordInput);
+      if (res.ok) {
+        setPasswordInput('');
+      } else {
+        setAuthError(res.error ?? 'Incorrect password. Please try again.');
+      }
+    } finally {
+      setUnlocking(false);
     }
   };
 
@@ -140,7 +148,7 @@ export function StudioView({ onExitStudio }: { onExitStudio: () => void }) {
             Unlock the portfolio editor to modify any text, image, project, resume, or section and publish directly to your live site.
           </p>
 
-          <form onSubmit={handleUnlock} className="mt-6 space-y-4">
+          <form onSubmit={(e) => void handleUnlock(e)} className="mt-6 space-y-4">
             <StudioField label="Password">
               <div className="relative">
                 <input
@@ -177,10 +185,11 @@ export function StudioView({ onExitStudio }: { onExitStudio: () => void }) {
 
             <button
               type="submit"
+              disabled={unlocking}
               data-testid="studio-unlock-btn"
-              className="w-full py-3 rounded-xl bg-[#10B981] hover:bg-[#34D399] text-[#040B09] font-display font-semibold text-sm transition-colors cursor-pointer"
+              className="w-full py-3 rounded-xl bg-[#10B981] hover:bg-[#34D399] text-[#040B09] font-display font-semibold text-sm transition-colors cursor-pointer disabled:opacity-60"
             >
-              Open Studio
+              {unlocking ? 'Checking Password...' : 'Open Studio'}
             </button>
           </form>
 
@@ -203,6 +212,10 @@ export function StudioView({ onExitStudio }: { onExitStudio: () => void }) {
   const stagedUploadCount = Object.keys(stagedAssets).length;
 
   const handleTopPublishClick = async () => {
+    if (serverStatus.serverConfigured) {
+      await publishChanges({ mode: 'server' });
+      return;
+    }
     if (!isGitHubConfigured) {
       setPublishModalOpen(true);
       return;
@@ -267,19 +280,37 @@ export function StudioView({ onExitStudio }: { onExitStudio: () => void }) {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setPublishModalOpen(true)}
-              data-testid="studio-github-config-btn"
-              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border text-xs font-medium transition-colors cursor-pointer ${
-                isGitHubConfigured
-                  ? 'bg-[#064E3B]/35 border-[#10B981]/40 text-[#34D399]'
-                  : 'bg-[#071310] border-[#064E3B] text-[#9EB5AE] hover:text-[#F8FAFC]'
-              }`}
-            >
-              <Github className="w-3.5 h-3.5" />
-              <span>{isGitHubConfigured ? 'GitHub Connected' : 'Connect GitHub'}</span>
-            </button>
+            {serverStatus.serverConfigured ? (
+              <span
+                data-testid="studio-env-connected-badge"
+                title={
+                  serverStatus.repoSlug
+                    ? `Connected via environment variables to ${serverStatus.repoSlug} (${serverStatus.branch ?? 'main'})`
+                    : 'Connected via server environment variables'
+                }
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border bg-[#064E3B]/35 border-[#10B981]/40 text-[#34D399] text-xs font-medium"
+              >
+                <Github className="w-3.5 h-3.5" />
+                <span>
+                  GitHub Ready
+                  {serverStatus.branch ? ` · ${serverStatus.branch}` : ''}
+                </span>
+              </span>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setPublishModalOpen(true)}
+                data-testid="studio-github-config-btn"
+                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border text-xs font-medium transition-colors cursor-pointer ${
+                  isGitHubConfigured
+                    ? 'bg-[#064E3B]/35 border-[#10B981]/40 text-[#34D399]'
+                    : 'bg-[#071310] border-[#064E3B] text-[#9EB5AE] hover:text-[#F8FAFC]'
+                }`}
+              >
+                <Github className="w-3.5 h-3.5" />
+                <span>{isGitHubConfigured ? 'GitHub Connected' : 'Connect GitHub'}</span>
+              </button>
+            )}
 
             {hasUnsavedChanges && (
               <button
@@ -332,12 +363,12 @@ export function StudioView({ onExitStudio }: { onExitStudio: () => void }) {
                 {lastPublishInfo.ok && <CheckCircle2 className="w-4 h-4 text-[#34D399] shrink-0" />}
                 <span>
                   {lastPublishInfo.ok
-                    ? lastPublishInfo.mode === 'github'
+                    ? lastPublishInfo.mode === 'server' || lastPublishInfo.mode === 'github'
                       ? `Published to live portfolio & committed to GitHub (${lastPublishInfo.branch ?? 'main'}${
                           lastPublishInfo.uploadedFiles?.length
                             ? `, ${lastPublishInfo.uploadedFiles.length} file(s)`
                             : ''
-                        }).`
+                        }). Redeploying live site automatically.`
                       : 'Published to live portfolio in this browser. Connect GitHub anytime to commit directly to your repo.'
                     : `Publish error: ${lastPublishInfo.error}`}
                 </span>

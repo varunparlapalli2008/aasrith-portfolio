@@ -272,10 +272,16 @@ export function StudioMediaUploadField({
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const [sizeWarning, setSizeWarning] = useState<string | null>(null);
 
   const handleFile = async (file?: File) => {
     if (!file) return;
     setUploadError(null);
+    setSizeWarning(
+      file.size > 3 * 1024 * 1024
+        ? `File is ${(file.size / (1024 * 1024)).toFixed(1)} MB; Vercel serverless publish limit is ~4.5 MB total.`
+        : null
+    );
     setUploading(true);
     try {
       const publicUrl = await onUploadFile(file);
@@ -356,6 +362,7 @@ export function StudioMediaUploadField({
               </button>
             )}
           </div>
+          {sizeWarning && <p className="text-xs text-amber-300">{sizeWarning}</p>}
           {uploadError && <p className="text-xs text-rose-400">{uploadError}</p>}
         </div>
       </div>
@@ -495,6 +502,12 @@ export function GitHubPublishModal({
         </div>
 
         <div className="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
+          <div className="rounded-xl px-4 py-3 text-xs bg-[#064E3B]/25 border border-[#10B981]/25 text-[#9EB5AE] leading-relaxed">
+            Tip: Set <code className="text-[#34D399]">GITHUB_TOKEN</code> &amp;{' '}
+            <code className="text-[#34D399]">GITHUB_REPO</code> in local{' '}
+            <code className="text-[#34D399]">.env</code> and Vercel Environment Variables so any phone or browser can publish in one tap without entering a token here.
+          </div>
+
           <StudioTextInput
             label="GitHub Repository Link (or owner/repo)"
             value={localConfig.repoInput}

@@ -14,11 +14,15 @@ import {
   type PortfolioContent,
 } from './portfolioData';
 import {
+  fetchServerStudioStatus,
   findReferencedStagedAssets,
   parseGitHubRepoUrl,
   publishPortfolioToGitHub,
+  publishPortfolioViaServer,
   sanitizeUploadFilename,
+  verifyServerStudioPassword,
   type GitHubPublishConfig,
+  type ServerStudioStatus,
   type StagedAsset,
 } from '../services/githubPublish';
 
@@ -28,6 +32,7 @@ const LIVE_STORAGE_KEY = 'portfolio_studio_live_v1';
 const DRAFT_STORAGE_KEY = 'portfolio_studio_draft_v1';
 const GITHUB_STORAGE_KEY = 'portfolio_studio_github_v1';
 const AUTH_STORAGE_KEY = 'portfolio_studio_auth_v1';
+const AUTH_PWD_STORAGE_KEY = 'portfolio_studio_pwd_v1';
 
 export interface StoredLivePayload {
   content: PortfolioContent;
@@ -37,7 +42,7 @@ export interface StoredLivePayload {
 
 export interface PublishActionResult {
   ok: boolean;
-  mode: 'github' | 'local';
+  mode: 'server' | 'github' | 'local';
   commitSha?: string;
   commitUrl?: string;
   branch?: string;
@@ -132,17 +137,18 @@ interface PortfolioContextValue {
   githubConfig: GitHubPublishConfig;
   setGithubConfig: (config: GitHubPublishConfig) => void;
   isGitHubConfigured: boolean;
+  serverStatus: ServerStudioStatus;
   isPublishing: boolean;
   lastPublishInfo: PublishActionResult | null;
   publishChanges: (options: {
-    mode: 'github' | 'local';
+    mode: 'server' | 'github' | 'local';
     commitMessage?: string;
   }) => Promise<PublishActionResult>;
   discardDraft: () => void;
   resetDraftToBundled: () => void;
   importDraftJson: (rawJson: string) => { ok: boolean; error?: string };
   studioUnlocked: boolean;
-  unlockStudio: (password: string) => boolean;
+  unlockStudio: (password: string) => Promise<{ ok: boolean; error?: string }>;
   lockStudio: () => void;
 }
 
@@ -188,6 +194,20 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
     };
   });
 
+  const [serverStatus, setServerStatus] = useState<ServerStudioStatus>({
+    checked: false,
+    serverConfigured: false,
+  });
+
+  const [sessionPassword, setSessionPassword] = useState<string>(() => {
+    if (typeof window === 'undefined') return '';
+    try {
+      return window.sessionStorage.getItem(AUTH_PWD_STORAGE_KEY) ?? '';
+    } catch {
+      return '';
+    }
+  });
+
   const [studioUnlocked, setStudioUnlocked] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
     try {
@@ -200,7 +220,17 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
   const [isPublishing, setIsPublishing] = useState(false);
   const [lastPublishInfo, setLastPublishInfo] = useState<PublishActionResult | null>(null);
 
-  // Clean stale local live override if bundled version already caught up
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    let active = true;
+    void fetchServerStudioStatus().then((status) => {
+      if (active) setServerStatus(status);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const stored = readStoredJson<StoredLivePayload>(window.localStorage, LIVE_STORAGE_KEY);
@@ -216,7 +246,6 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  // Live cross-tab sync when publishing in /studio while another tab views /
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const onStorage = (event: StorageEvent) => {
@@ -255,8 +284,11 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const isGitHubConfigured = useMemo(() => {
-    return Boolean(parseGitHubRepoUrl(githubConfig.repoInput) && githubConfig.token.trim());
-  }, [githubConfig]);
+    return (
+      serverStatus.serverConfigured ||
+      Boolean(parseGitHubRepoUrl(githubConfig.repoInput) && githubConfig.token.trim())
+    );
+  }, [serverStatus.serverConfigured, githubConfig]);
 
   const hasUnsavedChanges = useMemo(() => {
     return JSON.stringify(draft) !== JSON.stringify(liveContent);
@@ -312,7 +344,6 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
         JSON.stringify(payload)
       );
       if (!saved) {
-        // Fallback: save content without heavy data URLs if browser quota is tight
         return safeStorageSet(
           window.localStorage,
           LIVE_STORAGE_KEY,
@@ -327,12 +358,54 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
     []
   );
 
+  const finalizeRemotePublish = useCallback(
+    (
+      mode: 'server' | 'github',
+      ghResult: {
+        commitSha: string;
+        commitUrl: string;
+        branch: string;
+        uploadedFiles: string[];
+        nextContent: PortfolioContent;
+      },
+      nextOverrides: Record<string, string>
+    ): PublishActionResult => {
+      const storedOk = persistLiveSnapshot(ghResult.nextContent, nextOverrides);
+      setLiveContent(ghResult.nextContent);
+      setLiveAssetOverrides(nextOverrides);
+      setDraftState(clonePortfolioContent(ghResult.nextContent));
+      setStagedAssets({});
+      if (typeof window !== 'undefined') {
+        try {
+          window.localStorage.removeItem(DRAFT_STORAGE_KEY);
+        } catch {
+          // ignore
+        }
+      }
+
+      const result: PublishActionResult = {
+        ok: true,
+        mode,
+        commitSha: ghResult.commitSha,
+        commitUrl: ghResult.commitUrl,
+        branch: ghResult.branch,
+        uploadedFiles: ghResult.uploadedFiles,
+        warning: storedOk
+          ? undefined
+          : 'Committed to GitHub, though local browser cache quota was tight for large media previews.',
+      };
+      setLastPublishInfo(result);
+      return result;
+    },
+    [persistLiveSnapshot]
+  );
+
   const publishChanges = useCallback(
     async ({
       mode,
       commitMessage,
     }: {
-      mode: 'github' | 'local';
+      mode: 'server' | 'github' | 'local';
       commitMessage?: string;
     }): Promise<PublishActionResult> => {
       setIsPublishing(true);
@@ -340,7 +413,6 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
         const referencedStaged = findReferencedStagedAssets(draft, stagedAssets);
         const serializedDraft = JSON.stringify(draft);
 
-        // Retain only overrides still referenced in published content
         const nextOverrides: Record<string, string> = {};
         for (const [key, val] of Object.entries(liveAssetOverrides)) {
           if (serializedDraft.includes(key)) {
@@ -351,6 +423,17 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
           nextOverrides[asset.publicUrl] = asset.dataUrl;
         }
 
+        if (mode === 'server') {
+          const authPwd = sessionPassword || STUDIO_PASSWORD;
+          const ghResult = await publishPortfolioViaServer({
+            password: authPwd,
+            content: draft,
+            stagedAssets,
+            commitMessage,
+          });
+          return finalizeRemotePublish('server', ghResult, nextOverrides);
+        }
+
         if (mode === 'github') {
           const ghResult = await publishPortfolioToGitHub({
             config: githubConfig,
@@ -358,33 +441,7 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
             stagedAssets,
             commitMessage,
           });
-
-          const storedOk = persistLiveSnapshot(ghResult.nextContent, nextOverrides);
-          setLiveContent(ghResult.nextContent);
-          setLiveAssetOverrides(nextOverrides);
-          setDraftState(clonePortfolioContent(ghResult.nextContent));
-          setStagedAssets({});
-          if (typeof window !== 'undefined') {
-            try {
-              window.localStorage.removeItem(DRAFT_STORAGE_KEY);
-            } catch {
-              // ignore
-            }
-          }
-
-          const result: PublishActionResult = {
-            ok: true,
-            mode: 'github',
-            commitSha: ghResult.commitSha,
-            commitUrl: ghResult.commitUrl,
-            branch: ghResult.branch,
-            uploadedFiles: ghResult.uploadedFiles,
-            warning: storedOk
-              ? undefined
-              : 'Committed to GitHub, though local browser cache quota was tight for large media previews.',
-          };
-          setLastPublishInfo(result);
-          return result;
+          return finalizeRemotePublish('github', ghResult, nextOverrides);
         }
 
         const nowIso = new Date().toISOString();
@@ -431,7 +488,15 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
         setIsPublishing(false);
       }
     },
-    [draft, stagedAssets, liveAssetOverrides, githubConfig, persistLiveSnapshot]
+    [
+      draft,
+      stagedAssets,
+      liveAssetOverrides,
+      sessionPassword,
+      githubConfig,
+      finalizeRemotePublish,
+      persistLiveSnapshot,
+    ]
   );
 
   const discardDraft = useCallback(() => {
@@ -457,7 +522,10 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
       try {
         const parsed = JSON.parse(rawJson) as Partial<PortfolioContent>;
         if (!parsed || typeof parsed !== 'object' || !parsed.profile) {
-          return { ok: false, error: 'JSON must contain a valid portfolio structure (missing profile).' };
+          return {
+            ok: false,
+            error: 'JSON must contain a valid portfolio structure (missing profile).',
+          };
         }
         const normalized = normalizePortfolioContent(parsed);
         setDraft(normalized);
@@ -472,26 +540,47 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
     [setDraft]
   );
 
-  const unlockStudio = useCallback((password: string): boolean => {
-    const valid = verifyStudioPassword(password);
-    if (valid) {
+  const unlockStudio = useCallback(
+    async (password: string): Promise<{ ok: boolean; error?: string }> => {
+      const trimmed = password.trim();
+      const serverCheck = await verifyServerStudioPassword(trimmed);
+
+      if (serverCheck.handledByServer) {
+        setServerStatus({
+          checked: true,
+          serverConfigured: serverCheck.serverConfigured,
+          repoSlug: serverCheck.repoSlug,
+          branch: serverCheck.branch,
+        });
+        if (!serverCheck.ok) {
+          return { ok: false, error: serverCheck.error ?? 'Incorrect password. Please try again.' };
+        }
+      } else if (!verifyStudioPassword(trimmed)) {
+        return { ok: false, error: 'Incorrect password. Please try again.' };
+      }
+
       setStudioUnlocked(true);
+      setSessionPassword(trimmed);
       if (typeof window !== 'undefined') {
         try {
           window.sessionStorage.setItem(AUTH_STORAGE_KEY, '1');
+          window.sessionStorage.setItem(AUTH_PWD_STORAGE_KEY, trimmed);
         } catch {
           // ignore
         }
       }
-    }
-    return valid;
-  }, []);
+      return { ok: true };
+    },
+    []
+  );
 
   const lockStudio = useCallback(() => {
     setStudioUnlocked(false);
+    setSessionPassword('');
     if (typeof window !== 'undefined') {
       try {
         window.sessionStorage.removeItem(AUTH_STORAGE_KEY);
+        window.sessionStorage.removeItem(AUTH_PWD_STORAGE_KEY);
       } catch {
         // ignore
       }
@@ -510,6 +599,7 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
       githubConfig,
       setGithubConfig,
       isGitHubConfigured,
+      serverStatus,
       isPublishing,
       lastPublishInfo,
       publishChanges,
@@ -531,6 +621,7 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
       githubConfig,
       setGithubConfig,
       isGitHubConfigured,
+      serverStatus,
       isPublishing,
       lastPublishInfo,
       publishChanges,
