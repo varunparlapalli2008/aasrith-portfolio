@@ -265,22 +265,13 @@ export default function App() {
             <div className="relative z-10 max-w-[1360px] mx-auto px-5 sm:px-10 pointer-events-none">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center lg:min-h-[545px]">
                 <div className="lg:col-span-6 flex flex-col items-start pointer-events-auto">
-                  <div className="flex items-center gap-3.5">
-                    {PORTFOLIO_PROFILE.profilePhoto && (
-                      <img
-                        src={PORTFOLIO_PROFILE.profilePhoto}
-                        alt={PORTFOLIO_PROFILE.fullName}
-                        className="w-12 h-12 rounded-2xl object-cover border border-[#10B981]/35 shrink-0"
-                      />
-                    )}
-                    <div>
-                      <p className="font-display text-sm font-medium text-[#F8FAFC] leading-tight">
-                        {PORTFOLIO_PROFILE.fullName}
-                      </p>
-                      <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-[#10B981] mt-0.5">
-                        {PORTFOLIO_PROFILE.role}
-                      </p>
-                    </div>
+                  <div>
+                    <p className="font-display text-sm font-medium text-[#F8FAFC] leading-tight">
+                      {PORTFOLIO_PROFILE.fullName}
+                    </p>
+                    <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-[#10B981] mt-0.5">
+                      {PORTFOLIO_PROFILE.role}
+                    </p>
                   </div>
 
                   <h1 className="mt-5 font-editorial text-[2.85rem] sm:text-[4.15rem] lg:text-[4.65rem] font-normal tracking-[-0.03em] leading-[1.03] text-[#F8FAFC]">
