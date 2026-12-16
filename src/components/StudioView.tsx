@@ -121,6 +121,7 @@ export function StudioView({ onExitStudio }: { onExitStudio: () => void }) {
   if (!studioUnlocked) {
     return (
       <div
+        key="studio-password-gate"
         data-testid="studio-password-gate"
         className="min-h-screen bg-[#040B09] text-[#F8FAFC] flex flex-col items-center justify-center p-5 relative overflow-hidden"
       >
@@ -245,6 +246,7 @@ export function StudioView({ onExitStudio }: { onExitStudio: () => void }) {
 
   return (
     <div
+      key="studio-editor"
       data-testid="studio-editor"
       className="min-h-screen bg-[#040B09] text-[#F8FAFC] flex flex-col"
     >

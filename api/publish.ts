@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { handleStudioPublishRequest } from './_lib/studioServer';
+import { handleStudioPublishRequest } from './_lib/studioServer.js';
 
 export default async function handler(
   req: IncomingMessage,

@@ -17,6 +17,7 @@ import {
   usePortfolio,
 } from './data/portfolioStore';
 import { StudioView } from './components/StudioView';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import {
   buildWhatsAppUrl,
   filterAchievements,
@@ -249,7 +250,11 @@ export default function App() {
   };
 
   if (isStudioRoute) {
-    return <StudioView onExitStudio={handleExitStudio} />;
+    return (
+      <ErrorBoundary fallbackTitle="Studio encountered an error">
+        <StudioView onExitStudio={handleExitStudio} />
+      </ErrorBoundary>
+    );
   }
 
   const isLightHeader = view === 'case-study' && Boolean(activeProject?.theme.isLight);

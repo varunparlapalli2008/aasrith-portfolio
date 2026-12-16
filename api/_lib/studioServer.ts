@@ -4,7 +4,7 @@ import {
   parseGitHubRepoUrl,
   type PublishableContentLike,
   type StagedAssetCommitEntry,
-} from './githubCore';
+} from './githubCore.js';
 
 export interface StudioServerEnv {
   GITHUB_TOKEN?: string;

@@ -246,20 +246,42 @@ export function normalizePortfolioContent(raw: Partial<PortfolioContent> | null 
   const base = clonePortfolioContent(DEFAULT_PORTFOLIO_CONTENT);
   if (!raw || typeof raw !== 'object') return base;
 
-  const rawProfile = (raw.profile ?? {}) as Partial<PortfolioProfile>;
-  const rawSections = (raw.sections ?? {}) as Partial<PortfolioSectionCopy>;
+  const rawProfile = (raw.profile && typeof raw.profile === 'object' ? raw.profile : {}) as Partial<PortfolioProfile>;
+  const rawSections = (raw.sections && typeof raw.sections === 'object' ? raw.sections : {}) as Partial<PortfolioSectionCopy>;
+
+  const safeString = (val: unknown, fallback: string) => (typeof val === 'string' ? val : fallback);
+  const safeStringArray = (val: unknown, fallback: string[]) =>
+    Array.isArray(val) ? val.filter((v): v is string => typeof v === 'string') : fallback;
 
   return {
     meta: {
-      updatedAt: raw.meta?.updatedAt ?? base.meta.updatedAt,
+      updatedAt: safeString(raw.meta?.updatedAt, base.meta.updatedAt),
       version: typeof raw.meta?.version === 'number' ? raw.meta.version : base.meta.version,
     },
     profile: {
       ...base.profile,
       ...rawProfile,
+      brandMark: safeString(rawProfile.brandMark, base.profile.brandMark),
+      fullName: safeString(rawProfile.fullName, base.profile.fullName),
+      role: safeString(rawProfile.role, base.profile.role),
+      location: safeString(rawProfile.location, base.profile.location),
+      profilePhoto: safeString(rawProfile.profilePhoto, base.profile.profilePhoto),
+      email: safeString(rawProfile.email, base.profile.email),
+      whatsappNumber: safeString(rawProfile.whatsappNumber, base.profile.whatsappNumber),
+      whatsappMessage: safeString(rawProfile.whatsappMessage, base.profile.whatsappMessage),
+      resumePdfUrl: safeString(rawProfile.resumePdfUrl, base.profile.resumePdfUrl),
+      resumeFileName: safeString(rawProfile.resumeFileName, base.profile.resumeFileName),
+      heroLead: safeString(rawProfile.heroLead, base.profile.heroLead),
+      approachSummary: safeString(rawProfile.approachSummary, base.profile.approachSummary),
+      aboutShortIntro: safeString(rawProfile.aboutShortIntro, base.profile.aboutShortIntro),
+      aboutImage: safeString(rawProfile.aboutImage, base.profile.aboutImage),
+      skillsHeading: safeString(rawProfile.skillsHeading, base.profile.skillsHeading),
+      skillsSummary: safeString(rawProfile.skillsSummary, base.profile.skillsSummary),
+      experienceHeading: safeString(rawProfile.experienceHeading, base.profile.experienceHeading),
       heroHeadline: {
-        ...base.profile.heroHeadline,
-        ...(rawProfile.heroHeadline ?? {}),
+        prefix: safeString(rawProfile.heroHeadline?.prefix, base.profile.heroHeadline.prefix),
+        accent: safeString(rawProfile.heroHeadline?.accent, base.profile.heroHeadline.accent),
+        suffix: safeString(rawProfile.heroHeadline?.suffix, base.profile.heroHeadline.suffix),
       },
       collaborationPillars: {
         left: {
@@ -271,15 +293,36 @@ export function normalizePortfolioContent(raw: Partial<PortfolioContent> | null 
           ...(rawProfile.collaborationPillars?.right ?? {}),
         },
       },
-      aboutHighlightWords: Array.isArray(rawProfile.aboutHighlightWords)
-        ? rawProfile.aboutHighlightWords
-        : base.profile.aboutHighlightWords,
-      aboutDetailedBackground: Array.isArray(rawProfile.aboutDetailedBackground)
-        ? rawProfile.aboutDetailedBackground
-        : base.profile.aboutDetailedBackground,
-      stats: Array.isArray(rawProfile.stats) ? rawProfile.stats : base.profile.stats,
-      socials: Array.isArray(rawProfile.socials) ? rawProfile.socials : base.profile.socials,
-      education: Array.isArray(rawProfile.education) ? rawProfile.education : base.profile.education,
+      aboutHighlightWords: safeStringArray(
+        rawProfile.aboutHighlightWords,
+        base.profile.aboutHighlightWords
+      ),
+      aboutDetailedBackground: safeStringArray(
+        rawProfile.aboutDetailedBackground,
+        base.profile.aboutDetailedBackground
+      ),
+      stats: Array.isArray(rawProfile.stats)
+        ? rawProfile.stats
+            .filter((s): s is { value: string; label: string } => Boolean(s && typeof s === 'object'))
+            .map((s) => ({ value: safeString(s.value, ''), label: safeString(s.label, '') }))
+        : base.profile.stats,
+      socials: Array.isArray(rawProfile.socials)
+        ? rawProfile.socials
+            .filter((s): s is { label: string; url: string } => Boolean(s && typeof s === 'object'))
+            .map((s) => ({ label: safeString(s.label, ''), url: safeString(s.url, '') }))
+        : base.profile.socials,
+      education: Array.isArray(rawProfile.education)
+        ? rawProfile.education
+            .filter((e): e is EducationItem => Boolean(e && typeof e === 'object'))
+            .map((e, idx) => ({
+              id: safeString(e.id, `edu-${idx}`),
+              college: safeString(e.college, ''),
+              degree: safeString(e.degree, ''),
+              years: safeString(e.years, ''),
+              grade: typeof e.grade === 'string' ? e.grade : undefined,
+              achievements: safeStringArray(e.achievements, []),
+            }))
+        : base.profile.education,
     },
     sections: {
       seo: { ...base.sections.seo, ...(rawSections.seo ?? {}) },
@@ -294,21 +337,80 @@ export function normalizePortfolioContent(raw: Partial<PortfolioContent> | null 
       contact: {
         ...base.sections.contact,
         ...(rawSections.contact ?? {}),
-        scopes: Array.isArray(rawSections.contact?.scopes)
-          ? rawSections.contact.scopes
-          : base.sections.contact.scopes,
-        budgets: Array.isArray(rawSections.contact?.budgets)
-          ? rawSections.contact.budgets
-          : base.sections.contact.budgets,
+        scopes: safeStringArray(rawSections.contact?.scopes, base.sections.contact.scopes),
+        budgets: safeStringArray(rawSections.contact?.budgets, base.sections.contact.budgets),
       },
       footer: { ...base.sections.footer, ...(rawSections.footer ?? {}) },
     },
-    projects: Array.isArray(raw.projects) ? raw.projects : base.projects,
-    experience: Array.isArray(raw.experience) ? raw.experience : base.experience,
-    skills: Array.isArray(raw.skills) ? raw.skills : base.skills,
-    achievements: Array.isArray(raw.achievements) ? raw.achievements : base.achievements,
-    services: Array.isArray(raw.services) ? raw.services : base.services,
-    testimonials: Array.isArray(raw.testimonials) ? raw.testimonials : base.testimonials,
+    projects: Array.isArray(raw.projects)
+      ? raw.projects
+          .filter((p): p is PortfolioProject => Boolean(p && typeof p === 'object'))
+          .map((p, idx) => ({
+            ...p,
+            slug: safeString(p.slug, `project-${idx}`),
+            title: safeString(p.title, 'Untitled Project'),
+            year: safeString(p.year, '2026'),
+            category: p.category ?? 'Web & 3D',
+            tags: safeStringArray(p.tags, []),
+            summary: safeString(p.summary, ''),
+            story: safeStringArray(p.story, []),
+            services: safeStringArray(p.services, []),
+            techStack: safeStringArray(p.techStack, []),
+            links: Array.isArray(p.links) ? p.links.filter(Boolean) : [],
+            liveUrl: safeString(p.liveUrl, '#'),
+            theme: {
+              bg: safeString(p.theme?.bg, '#0C1411'),
+              surface: safeString(p.theme?.surface, '#14201B'),
+              text: safeString(p.theme?.text, '#F8FAFC'),
+              muted: safeString(p.theme?.muted, '#9EB5AE'),
+              accent: safeString(p.theme?.accent, '#10B981'),
+              isLight: Boolean(p.theme?.isLight),
+            },
+            slides: Array.isArray(p.slides) ? p.slides.filter(Boolean) : [],
+          }))
+      : base.projects,
+    experience: Array.isArray(raw.experience)
+      ? raw.experience
+          .filter((e): e is ExperienceItem => Boolean(e && typeof e === 'object'))
+          .map((e, idx) => ({
+            id: safeString(e.id, `exp-${idx}`),
+            type: e.type ?? 'Full-Time',
+            period: safeString(e.period, ''),
+            role: safeString(e.role, ''),
+            company: safeString(e.company, ''),
+            location: safeString(e.location, ''),
+            summary: safeString(e.summary, ''),
+            highlights: safeStringArray(e.highlights, []),
+          }))
+      : base.experience,
+    skills: Array.isArray(raw.skills)
+      ? raw.skills
+          .filter((s): s is SkillGroup => Boolean(s && typeof s === 'object'))
+          .map((s, idx) => ({
+            id: safeString(s.id, `skill-${idx}`),
+            index: safeString(s.index, String(idx + 1).padStart(2, '0')),
+            title: safeString(s.title, ''),
+            description: safeString(s.description, ''),
+            items: safeStringArray(s.items, []),
+          }))
+      : base.skills,
+    achievements: Array.isArray(raw.achievements)
+      ? raw.achievements.filter((a): a is AchievementItem => Boolean(a && typeof a === 'object'))
+      : base.achievements,
+    services: Array.isArray(raw.services)
+      ? raw.services
+          .filter((s): s is ServiceItem => Boolean(s && typeof s === 'object'))
+          .map((s, idx) => ({
+            id: safeString(s.id, `srv-${idx}`),
+            index: safeString(s.index, String(idx + 1).padStart(2, '0')),
+            title: safeString(s.title, ''),
+            description: safeString(s.description, ''),
+            deliverables: safeStringArray(s.deliverables, []),
+          }))
+      : base.services,
+    testimonials: Array.isArray(raw.testimonials)
+      ? raw.testimonials.filter((t): t is TestimonialItem => Boolean(t && typeof t === 'object'))
+      : base.testimonials,
   };
 }
 

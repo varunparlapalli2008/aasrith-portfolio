@@ -94,15 +94,23 @@ export async function verifyServerStudioPassword(password: string): Promise<{
       serverConfigured?: boolean;
       repoSlug?: string;
       branch?: string;
-      error?: string;
+      error?: unknown;
     };
+
+    // Platform error pages (e.g. a crashed serverless function) also reply with
+    // JSON, but never with our `authenticated` flag. Treat those as "no studio
+    // API available" so the client-side password check can still unlock Studio.
+    if (typeof data.authenticated !== 'boolean') {
+      return { handledByServer: false, ok: false, serverConfigured: false };
+    }
+
     return {
       handledByServer: true,
       ok: Boolean(res.ok && data.authenticated),
       serverConfigured: Boolean(data.serverConfigured),
       repoSlug: data.repoSlug,
       branch: data.branch,
-      error: data.error,
+      error: typeof data.error === 'string' ? data.error : undefined,
     };
   } catch {
     return { handledByServer: false, ok: false, serverConfigured: false };
@@ -150,11 +158,15 @@ export async function publishPortfolioViaServer(params: {
 
   const data = (await res.json()) as Partial<PortfolioGitHubPublishResult> & {
     ok?: boolean;
-    error?: string;
+    error?: unknown;
   };
 
   if (!res.ok || !data.ok || !data.nextContent || !data.commitSha) {
-    throw new Error(data.error ?? `Server publish failed (${res.status}).`);
+    throw new Error(
+      typeof data.error === 'string' && data.error
+        ? data.error
+        : `Server publish failed (${res.status}).`
+    );
   }
 
   return {
